@@ -3,20 +3,429 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gaby's Maids - Próximamente</title>
+<title>Gaby's Maids | Limpieza Profesional del Hogar en West New York, NJ</title>
+<meta name="description" content="Gaby's Maids ofrece limpieza profesional del hogar en West New York, Union City y áreas cercanas de Hudson County, NJ. Servicio personalizado, confiable y de calidad.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧹</text></svg>">
 <style>
-  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: linear-gradient(135deg,#fdf2f8,#eff6ff); display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; color:#1f2937; }
-  .card { padding: 3rem 2.5rem; }
-  h1 { font-size: 2.5rem; margin-bottom: 0.5rem; color:#db2777; }
-  p { font-size: 1.15rem; color:#4b5563; }
-  .badge { display:inline-block; margin-top:1.5rem; padding:0.5rem 1rem; border-radius:999px; background:#db2777; color:white; font-size:0.9rem; letter-spacing:0.05em; text-transform:uppercase; }
+  :root{
+    --pink:#e8879f;
+    --pink-dark:#d16b85;
+    --pink-light:#fdf1f4;
+    --charcoal:#2f2b2c;
+    --gray:#6b6465;
+    --cream:#fffaf8;
+    --white:#ffffff;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color:var(--charcoal);
+    background:var(--cream);
+    line-height:1.6;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;text-decoration:none;}
+  .container{max-width:1140px;margin:0 auto;padding:0 24px;}
+  section{padding:72px 0;}
+  h1,h2,h3{font-family:Georgia, 'Times New Roman', serif;line-height:1.2;}
+  h2{font-size:2rem;margin-bottom:12px;color:var(--charcoal);}
+  .eyebrow{color:var(--pink-dark);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;margin-bottom:8px;display:block;}
+  .lead{color:var(--gray);font-size:1.05rem;max-width:640px;}
+  .center{text-align:center;margin-left:auto;margin-right:auto;}
+
+  /* header */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,250,248,.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid #f0e0e4;
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:1140px;margin:0 auto;}
+  .brand{font-family:Georgia,serif;font-size:1.4rem;font-weight:700;color:var(--pink-dark);display:flex;align-items:center;gap:8px;}
+  .nav-right{display:flex;align-items:center;gap:14px;}
+  .lang-switch{display:flex;border:1px solid var(--pink);border-radius:999px;overflow:hidden;font-size:.8rem;font-weight:600;}
+  .lang-switch button{padding:6px 12px;background:none;border:none;cursor:pointer;color:var(--pink-dark);}
+  .lang-switch button.active{background:var(--pink);color:white;}
+  .btn{
+    display:inline-block;padding:12px 24px;border-radius:999px;font-weight:600;
+    background:var(--pink);color:white!important;border:none;cursor:pointer;font-size:.95rem;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(209,107,133,.35);}
+  .btn.small{padding:8px 16px;font-size:.85rem;}
+  .btn.outline{background:transparent;border:2px solid var(--pink);color:var(--pink-dark)!important;}
+
+  /* hero */
+  .hero{padding:56px 0 72px;}
+  .hero .container{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;}
+  .hero h1{font-size:2.6rem;margin-bottom:18px;color:var(--charcoal);}
+  .hero h1 span{color:var(--pink-dark);}
+  .hero p.lead{margin-bottom:28px;}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;}
+  .hero-img-wrap{position:relative;}
+  .hero-img-wrap img{border-radius:var(--radius);box-shadow:0 20px 40px rgba(47,43,44,.15);}
+  .badge-floating{
+    position:absolute;bottom:-18px;left:-18px;background:white;padding:14px 18px;border-radius:12px;
+    box-shadow:0 10px 24px rgba(47,43,44,.12);font-size:.85rem;font-weight:600;color:var(--pink-dark);
+    display:flex;align-items:center;gap:10px;
+  }
+
+  /* value props */
+  .values{background:var(--pink-light);}
+  .values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:36px;}
+  .value-card{text-align:center;padding:20px;}
+  .value-card .icon{font-size:2rem;margin-bottom:10px;}
+  .value-card h3{font-family:inherit;font-size:1.02rem;margin-bottom:6px;}
+  .value-card p{color:var(--gray);font-size:.9rem;}
+
+  /* services */
+  .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;}
+  .service-card{
+    background:white;border-radius:var(--radius);padding:28px 22px;box-shadow:0 6px 20px rgba(47,43,44,.06);
+    border:1px solid #f4e7ea;
+  }
+  .service-card .icon{font-size:1.8rem;margin-bottom:12px;}
+  .service-card h3{font-family:inherit;font-size:1.1rem;margin-bottom:8px;}
+  .service-card p{color:var(--gray);font-size:.9rem;}
+
+  /* before after */
+  .ba-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px;}
+  .ba-pair{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:0 6px 20px rgba(47,43,44,.06);}
+  .ba-imgs{display:grid;grid-template-columns:1fr 1fr;}
+  .ba-imgs figure{position:relative;margin:0;}
+  .ba-imgs img{height:180px;width:100%;object-fit:cover;}
+  .ba-imgs figcaption{
+    position:absolute;top:8px;left:8px;background:rgba(47,43,44,.75);color:white;
+    font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  }
+  .ba-label{padding:14px 18px;font-weight:600;color:var(--charcoal);}
+
+  /* about gaby */
+  .about .container{display:grid;grid-template-columns:1fr 1.2fr;gap:48px;align-items:center;}
+  .about img{border-radius:var(--radius);box-shadow:0 20px 40px rgba(47,43,44,.15);}
+  .about p{color:var(--gray);margin-bottom:14px;}
+  .about h2{margin-bottom:18px;}
+
+  /* service area */
+  .area{background:var(--pink-light);}
+  .area .container{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;}
+  .area ul{list-style:none;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;}
+  .area li{background:white;border:1px solid #f0d9e0;color:var(--pink-dark);padding:8px 16px;border-radius:999px;font-size:.9rem;font-weight:600;}
+  .map-wrap{border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 30px rgba(47,43,44,.1);}
+  .map-wrap iframe{width:100%;height:280px;border:0;display:block;}
+
+  /* contact */
+  .contact{text-align:center;}
+  .contact-card{
+    background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:white;border-radius:24px;
+    padding:56px 32px;margin-top:20px;
+  }
+  .contact-card h2{color:white;}
+  .contact-card p{color:#fdeef1;max-width:520px;margin:0 auto 28px;}
+  .contact-card .btn{background:white;color:var(--pink-dark)!important;}
+  .contact-details{display:flex;justify-content:center;gap:36px;margin-top:32px;flex-wrap:wrap;font-size:.9rem;color:#fdeef1;}
+  .contact-details div{display:flex;align-items:center;gap:8px;}
+
+  footer{padding:36px 0;text-align:center;color:var(--gray);font-size:.85rem;background:var(--charcoal);color:#cbb9bd;}
+  footer strong{color:white;}
+  footer .foot-links{margin-top:10px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;}
+
+  .whatsapp-float{
+    position:fixed;bottom:22px;right:22px;background:#25D366;color:white;width:58px;height:58px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:1.6rem;box-shadow:0 8px 20px rgba(0,0,0,.25);
+    z-index:60;
+  }
+
+  [data-lang="en"]{display:none;}
+  body.lang-en [data-lang="es"]{display:none;}
+  body.lang-en [data-lang="en"]{display:inline;}
+  body.lang-en span[data-lang="en"], body.lang-en div[data-lang="en"], body.lang-en p[data-lang="en"], body.lang-en li[data-lang="en"]{display:block;}
+  body.lang-en h1[data-lang="en"],body.lang-en h2[data-lang="en"],body.lang-en h3[data-lang="en"]{display:block;}
+
+  @media (max-width:860px){
+    .hero .container, .about .container, .area .container{grid-template-columns:1fr;}
+    .values-grid{grid-template-columns:repeat(2,1fr);}
+    .services-grid{grid-template-columns:1fr 1fr;}
+    .ba-grid{grid-template-columns:1fr;}
+    .hero h1{font-size:2rem;}
+    section{padding:52px 0;}
+    .badge-floating{display:none;}
+  }
+  @media (max-width:520px){
+    .values-grid{grid-template-columns:1fr 1fr;}
+    .services-grid{grid-template-columns:1fr;}
+    .nav .brand span.tagline{display:none;}
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Gaby's Maids</h1>
-    <p>Nuestro sitio está en construcción. ¡Vuelve pronto!</p>
-    <span class="badge">Próximamente</span>
+
+<header>
+  <div class="nav">
+    <div class="brand">🧹 Gaby's Maids</div>
+    <div class="nav-right">
+      <div class="lang-switch">
+        <button id="btn-es" class="active" onclick="setLang('es')">ES</button>
+        <button id="btn-en" onclick="setLang('en')">EN</button>
+      </div>
+      <a class="btn small" href="https://wa.me/12018482870?text=Hola%20Gaby%2C%20quisiera%20una%20cotizaci%C3%B3n%20de%20limpieza" target="_blank" rel="noopener">
+        <span data-lang="es">WhatsApp</span><span data-lang="en">WhatsApp</span>
+      </a>
+    </div>
   </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow" data-lang="es">Limpieza doméstica en West New York, NJ</span>
+      <span class="eyebrow" data-lang="en">Home cleaning in West New York, NJ</span>
+      <h1 data-lang="es">Tu casa, <span>impecable</span>, sin que muevas un dedo.</h1>
+      <h1 data-lang="en">A spotless home, <span>without lifting a finger</span>.</h1>
+      <p class="lead" data-lang="es">Gaby's Maids ofrece limpieza profesional del hogar para familias en West New York, Union City y comunidades cercanas de Hudson County. Servicio cercano, cuidadoso y de confianza.</p>
+      <p class="lead" data-lang="en">Gaby's Maids provides professional home cleaning for families in West New York, Union City and nearby Hudson County communities. Personal, careful, and trustworthy service.</p>
+      <div class="hero-ctas">
+        <a class="btn" href="https://wa.me/12018482870?text=Hola%20Gaby%2C%20quisiera%20una%20cotizaci%C3%B3n%20de%20limpieza" target="_blank" rel="noopener">
+          <span data-lang="es">📲 Solicita tu cotización</span><span data-lang="en">📲 Get your free quote</span>
+        </a>
+        <a class="btn outline" href="#servicios">
+          <span data-lang="es">Ver servicios</span><span data-lang="en">See services</span>
+        </a>
+      </div>
+    </div>
+    <div class="hero-img-wrap">
+      <img src="hero_gaby.jpg" alt="Gaby, house cleaning professional, in a bright clean kitchen">
+      <div class="badge-floating">✨ <span data-lang="es">Servicio personalizado</span><span data-lang="en">Personalized service</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="values">
+  <div class="container">
+    <div class="center" style="max-width:600px;">
+      <span class="eyebrow" data-lang="es">Por qué elegirnos</span>
+      <span class="eyebrow" data-lang="en">Why choose us</span>
+      <h2 data-lang="es">Limpieza con cuidado y cercanía</h2>
+      <h2 data-lang="en">Cleaning with care and warmth</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-card">
+        <div class="icon">🤝</div>
+        <h3 data-lang="es">Trato personal</h3>
+        <h3 data-lang="en">Personal touch</h3>
+        <p data-lang="es">Gaby conoce a cada cliente y adapta el servicio a tu casa y tus horarios.</p>
+        <p data-lang="en">Gaby knows every client and tailors the service to your home and schedule.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">🧴</div>
+        <h3 data-lang="es">Productos de calidad</h3>
+        <h3 data-lang="en">Quality products</h3>
+        <p data-lang="es">Usamos productos efectivos, cuidando tus superficies y a tu familia.</p>
+        <p data-lang="en">We use effective products that are gentle on your surfaces and your family.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">⏰</div>
+        <h3 data-lang="es">Puntualidad</h3>
+        <h3 data-lang="en">Punctuality</h3>
+        <p data-lang="es">Llegamos cuando decimos que llegamos, sin sorpresas.</p>
+        <p data-lang="en">We show up when we say we will — no surprises.</p>
+      </div>
+      <div class="value-card">
+        <div class="icon">💬</div>
+        <h3 data-lang="es">Comunicación honesta</h3>
+        <h3 data-lang="en">Honest communication</h3>
+        <p data-lang="es">Cotizaciones claras por WhatsApp, sin letras pequeñas.</p>
+        <p data-lang="en">Clear quotes over WhatsApp, no fine print.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="servicios">
+  <div class="container">
+    <div class="center" style="max-width:600px;">
+      <span class="eyebrow" data-lang="es">Nuestros servicios</span>
+      <span class="eyebrow" data-lang="en">Our services</span>
+      <h2 data-lang="es">Limpieza residencial para cada necesidad</h2>
+      <h2 data-lang="en">Residential cleaning for every need</h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="icon">🏠</div>
+        <h3 data-lang="es">Limpieza regular</h3>
+        <h3 data-lang="en">Recurring cleaning</h3>
+        <p data-lang="es">Visitas semanales, quincenales o mensuales para mantener tu casa siempre en orden.</p>
+        <p data-lang="en">Weekly, bi-weekly or monthly visits to keep your home always in order.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">✨</div>
+        <h3 data-lang="es">Limpieza profunda</h3>
+        <h3 data-lang="en">Deep cleaning</h3>
+        <p data-lang="es">Un detalle a fondo en cocina, baños y todos los rincones que se acumulan con el tiempo.</p>
+        <p data-lang="en">A thorough detail of kitchen, bathrooms, and every corner that builds up over time.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">📦</div>
+        <h3 data-lang="es">Mudanzas (entrada/salida)</h3>
+        <h3 data-lang="en">Move in / move out</h3>
+        <p data-lang="es">Deja el hogar anterior impecable o recibe el nuevo completamente listo.</p>
+        <p data-lang="en">Leave your old home spotless or move into your new one ready to go.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🔑</div>
+        <h3 data-lang="es">Airbnb y rentas cortas</h3>
+        <h3 data-lang="en">Airbnb & short-term rentals</h3>
+        <p data-lang="es">Rotación rápida entre huéspedes para que tu propiedad luzca impecable siempre.</p>
+        <p data-lang="en">Fast turnover between guests so your property always looks its best.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🪟</div>
+        <h3 data-lang="es">Limpieza post-construcción</h3>
+        <h3 data-lang="en">Post-construction cleaning</h3>
+        <p data-lang="es">Eliminamos polvo y residuos después de remodelaciones en tu hogar.</p>
+        <p data-lang="en">We remove dust and debris after remodeling work in your home.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon">🗓️</div>
+        <h3 data-lang="es">Limpieza por única vez</h3>
+        <h3 data-lang="en">One-time cleaning</h3>
+        <p data-lang="es">Para una ocasión especial, antes de visitas, o cuando lo necesites.</p>
+        <p data-lang="en">For a special occasion, before guests arrive, or whenever you need it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="before-after" style="background:var(--pink-light);">
+  <div class="container">
+    <div class="center" style="max-width:600px;">
+      <span class="eyebrow" data-lang="es">Resultados</span>
+      <span class="eyebrow" data-lang="en">Results</span>
+      <h2 data-lang="es">Antes y después</h2>
+      <h2 data-lang="en">Before &amp; after</h2>
+      <p class="lead center" data-lang="es">Así transformamos los espacios de tu hogar.</p>
+      <p class="lead center" data-lang="en">This is how we transform your home's spaces.</p>
+    </div>
+    <div class="ba-grid">
+      <div class="ba-pair">
+        <div class="ba-imgs">
+          <figure><img src="kitchen_before.jpg" alt="Kitchen before cleaning"><figcaption data-lang="es">Antes</figcaption><figcaption data-lang="en">Before</figcaption></figure>
+          <figure><img src="kitchen_after.jpg" alt="Kitchen after cleaning"><figcaption data-lang="es">Después</figcaption><figcaption data-lang="en">After</figcaption></figure>
+        </div>
+        <div class="ba-label"><span data-lang="es">Cocina</span><span data-lang="en">Kitchen</span></div>
+      </div>
+      <div class="ba-pair">
+        <div class="ba-imgs">
+          <figure><img src="bath_before.jpg" alt="Bathroom before cleaning"><figcaption data-lang="es">Antes</figcaption><figcaption data-lang="en">Before</figcaption></figure>
+          <figure><img src="bath_after.jpg" alt="Bathroom after cleaning"><figcaption data-lang="es">Después</figcaption><figcaption data-lang="en">After</figcaption></figure>
+        </div>
+        <div class="ba-label"><span data-lang="es">Baño</span><span data-lang="en">Bathroom</span></div>
+      </div>
+      <div class="ba-pair">
+        <div class="ba-imgs">
+          <figure><img src="living_before.jpg" alt="Living room before cleaning"><figcaption data-lang="es">Antes</figcaption><figcaption data-lang="en">Before</figcaption></figure>
+          <figure><img src="living_after.jpg" alt="Living room after cleaning"><figcaption data-lang="es">Después</figcaption><figcaption data-lang="en">After</figcaption></figure>
+        </div>
+        <div class="ba-label"><span data-lang="es">Sala</span><span data-lang="en">Living room</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="container">
+    <img src="about_gaby.jpg" alt="Gaby holding a cleaning caddy in a living room">
+    <div>
+      <span class="eyebrow" data-lang="es">Sobre Gaby</span>
+      <span class="eyebrow" data-lang="en">About Gaby</span>
+      <h2 data-lang="es">Un servicio con nombre y cara.</h2>
+      <h2 data-lang="en">A service with a name and a face.</h2>
+      <p data-lang="es">Gaby's Maids nació de las ganas de ofrecer un servicio de limpieza doméstica cercano y de confianza en West New York y sus alrededores. Cada casa se atiende con el mismo cuidado que le daríamos a la nuestra.</p>
+      <p data-lang="en">Gaby's Maids was born from wanting to offer a close, trustworthy home cleaning service in West New York and the surrounding area. Every home is treated with the same care we'd give our own.</p>
+      <p data-lang="es">Si tienes preguntas sobre el servicio, horarios o precios, escríbeme directo por WhatsApp — te respondo yo misma.</p>
+      <p data-lang="en">If you have questions about the service, scheduling, or pricing, message me directly on WhatsApp — I answer personally.</p>
+      <a class="btn" href="https://wa.me/12018482870?text=Hola%20Gaby%2C%20tengo%20una%20pregunta%20sobre%20tu%20servicio%20de%20limpieza" target="_blank" rel="noopener">
+        <span data-lang="es">Escríbele a Gaby</span><span data-lang="en">Message Gaby</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="area">
+  <div class="container">
+    <div>
+      <span class="eyebrow" data-lang="es">Zona de servicio</span>
+      <span class="eyebrow" data-lang="en">Service area</span>
+      <h2 data-lang="es">Atendemos West New York y alrededores</h2>
+      <h2 data-lang="en">Serving West New York and nearby areas</h2>
+      <p class="lead" data-lang="es">Con base en Union City, NJ, damos servicio a comunidades cercanas del condado de Hudson.</p>
+      <p class="lead" data-lang="en">Based in Union City, NJ, we serve nearby communities across Hudson County.</p>
+      <ul>
+        <li>West New York</li>
+        <li>Union City</li>
+        <li>Weehawken</li>
+        <li>North Bergen</li>
+        <li>Guttenberg</li>
+        <li>Hoboken</li>
+      </ul>
+    </div>
+    <div class="map-wrap">
+      <iframe loading="lazy" src="https://maps.google.com/maps?q=522%2019th%20St%2C%20Union%20City%2C%20NJ%2007087&t=&z=14&ie=UTF8&iwloc=&output=embed" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="container">
+    <div class="contact-card">
+      <h2 data-lang="es">¿Lista tu cotización en 5 minutos?</h2>
+      <h2 data-lang="en">Ready for your quote in 5 minutes?</h2>
+      <p data-lang="es">Escríbenos por WhatsApp contándonos el tamaño de tu casa y cuándo te gustaría el servicio.</p>
+      <p data-lang="en">Message us on WhatsApp with your home's size and when you'd like the service.</p>
+      <a class="btn" href="https://wa.me/12018482870?text=Hola%20Gaby%2C%20quisiera%20una%20cotizaci%C3%B3n%20de%20limpieza" target="_blank" rel="noopener">
+        <span data-lang="es">📲 Escribir por WhatsApp</span><span data-lang="en">📲 Message on WhatsApp</span>
+      </a>
+      <div class="contact-details">
+        <div>📍 522 19th St, Union City, NJ 07087</div>
+        <div>📞 +1 (201) 848-2870</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div><strong>Gaby's Maids</strong> — <span data-lang="es">Limpieza profesional del hogar</span><span data-lang="en">Professional home cleaning</span></div>
+    <div class="foot-links">
+      <span>522 19th St, Union City, NJ 07087</span>
+      <span>+1 (201) 848-2870</span>
+      <a href="https://wa.me/12018482870" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <div style="margin-top:14px;font-size:.75rem;">© <span id="year"></span> Gaby's Maids. <span data-lang="es">Todos los derechos reservados.</span><span data-lang="en">All rights reserved.</span></div>
+  </div>
+</footer>
+
+<a class="whatsapp-float" href="https://wa.me/12018482870?text=Hola%20Gaby%2C%20quisiera%20una%20cotizaci%C3%B3n%20de%20limpieza" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
+
+<script>
+  function setLang(lang){
+    document.body.classList.toggle('lang-en', lang === 'en');
+    document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    localStorage.setItem('gabysmaids_lang', lang);
+  }
+  (function(){
+    var saved = null;
+    try { saved = localStorage.getItem('gabysmaids_lang'); } catch(e){}
+    if(!saved){
+      saved = (navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+    }
+    setLang(saved);
+  })();
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
 </body>
 </html>
