@@ -20,16 +20,24 @@ export async function onRequestPost({ request, env }) {
   }
   if (b.calls) {
     if (!env.RETELL_API_KEY) return json({ calls: [], error: "voice_not_configured" });
-    const body = { sort_order: "descending", limit: 50 };
-    if (env.RETELL_AGENT_ID) body.filter_criteria = { agent_id: [env.RETELL_AGENT_ID] };
-    const r = await fetch("https://api.retellai.com/v2/list-calls", {
+    if (b.callId) {
+      const g = await fetch("https://api.retellai.com/v1/get-call/" + encodeURIComponent(String(b.callId)), {
+        headers: { authorization: "Bearer " + env.RETELL_API_KEY },
+      });
+      if (!g.ok) return json({ error: "retell_" + g.status });
+      const c = await g.json();
+      return json({ call: { transcript: c.transcript || "", recording: c.recording_url || "", summary: (c.call_analysis && c.call_analysis.call_summary) || "" } });
+    }
+    const body = { sort_order: "descending", limit: 100 };
+    if (env.RETELL_AGENT_ID) body.filter_criteria = { agent: [{ agent_id: env.RETELL_AGENT_ID }] };
+    const r = await fetch("https://api.retellai.com/v3/list-calls", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + env.RETELL_API_KEY },
       body: JSON.stringify(body),
     });
     if (!r.ok) return json({ calls: [], error: "retell_" + r.status, detail: (await r.text()).slice(0, 300) });
     const list = await r.json();
-    const arr = Array.isArray(list) ? list : (list.calls || list.items || []);
+    const arr = (Array.isArray(list) ? list : (list.items || list.calls || [])).filter((c) => c.call_status !== "registered" && c.call_status !== "not_connected");
     return json({
       calls: arr.map((c) => ({
         id: c.call_id,

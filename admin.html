@@ -97,8 +97,11 @@
       html+='<div class="item" data-v="'+i+'"><div class="top"><span>'+fmt(c.start?new Date(c.start).toISOString():'')+(c.lang?'<span class="tag">'+esc(c.lang)+'</span>':'')+'</span><span>'+(mins?mins+' min':esc(c.status))+'</span></div><div class="prev">'+esc((c.summary||c.transcript||'').slice(0,140))+'</div></div>';
     });
     view.innerHTML=html+'</div>';
-    [].forEach.call(view.querySelectorAll('.item[data-v]'),function(el){ el.addEventListener('click',function(){
-      var c=voice.calls[+el.getAttribute('data-v')];
+    [].forEach.call(view.querySelectorAll('.item[data-v]'),function(el){ el.addEventListener('click',function(){ showCall(+el.getAttribute('data-v')); }); });
+  }
+  function showCall(i){ (function(){
+      var c=voice.calls[i];
+      if(!c.loaded){ view.innerHTML='<p class="empty">Cargando llamada…</p>'; api({calls:true,callId:c.id}).then(function(r){ if(r.j.call){ c.transcript=r.j.call.transcript; c.recording=r.j.call.recording; c.summary=r.j.call.summary||c.summary; } c.loaded=true; showCall(i); }); return; }
       var h='<div class="conv"><button class="back">← Volver</button><p style="font-size:.85rem;color:var(--gray);margin-bottom:8px;">'+fmt(c.start?new Date(c.start).toISOString():'')+'</p>';
       if(c.recording) h+='<audio controls src="'+esc(c.recording)+'" style="width:100%;margin-bottom:10px;"></audio>';
       if(c.summary) h+='<div class="msg assistant" style="max-width:100%;"><b>Resumen:</b> '+esc(c.summary)+'</div>';
@@ -107,8 +110,7 @@
         h+='<div class="msg '+(isAgent?'assistant':'user')+'">'+esc(txt)+'<small>'+(isAgent?'Andrea':'Cliente')+'</small></div>';
       });
       view.innerHTML=h+'</div>'; view.querySelector('.back').addEventListener('click',renderVoice); window.scrollTo(0,0);
-    }); });
-  }
+  })(); }
   function openChat(id){
     view.innerHTML='<p class="empty">Cargando…</p>';
     api({chatId:id}).then(function(r){
