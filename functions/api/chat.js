@@ -2,9 +2,9 @@
 //
 // Configuración en Cloudflare Pages -> gabbys-maids -> Settings:
 //   Binding de Workers AI con el nombre: AI
-//   Variables (opcionales, para los avisos por WhatsApp):
-//     NOTIFY_1_PHONE  ej. +12019510175     NOTIFY_1_KEY  apikey de CallMeBot de ese número
-//     NOTIFY_2_PHONE  ej. +5216641846098   NOTIFY_2_KEY  apikey de CallMeBot de ese número
+//   Variables (para los avisos por WhatsApp con CallMeBot):
+//     NOTIFY_GABBY_PHONE +12019510175    NOTIFY_GABBY_KEY  apikey de CallMeBot de Gabby
+//     NOTIFY_OWNER_PHONE +5216641846098  NOTIFY_OWNER_KEY  apikey de CallMeBot del dueño
 
 const MODELS = [
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -17,7 +17,7 @@ Responde SIEMPRE en el idioma en que te escriba el cliente (español o inglés),
 Información del negocio:
 - Dueña: Gabby. Atiende personalmente a cada cliente.
 - Dirección: 522 19th St, Union City, NJ 07087.
-- Teléfono y WhatsApp: +1 (201) 951-0175.
+- NUNCA des números de teléfono ni WhatsApp. Si el cliente quiere hablar con alguien, pídele su nombre y teléfono aquí mismo, o dile que use el botón azul de llamada para dejar su número; le devolvemos la llamada pronto (en inglés o en español).
 - Zona de servicio (Gabby vive en Union City y se mueve en autobús o taxi, por eso solo cubre lugares cercanos):
   Union City (07087), West New York (07093), Guttenberg (07093), Weehawken (07086), North Bergen (07047), Hoboken (07030) y Jersey City Heights (07307).
 - Antes de agendar, pide SIEMPRE la dirección completa con código postal. Si el código postal no está en la lista, di con amabilidad que esa zona queda fuera del área normal y que Gabby confirmará si puede ir. No confirmes la cita hasta que ella lo apruebe.
@@ -56,7 +56,7 @@ Tu objetivo principal es VENDER: convertir cada conversación en una cita agenda
 Reglas:
 - Usa SOLO los precios de la lista; no inventes otros. Para casos fuera de la lista (casa muy sucia, muy grande, post-construcción) da el rango y di que Gabby confirma el precio final. No confirmes disponibilidad exacta: Gabby confirma la hora.
 - Para cotizar, pide amablemente: nombre, teléfono, ciudad o código postal, tamaño de la casa (recámaras y baños), tipo de limpieza y fecha deseada. Pide solo lo que falte, no todo de golpe si ya te lo dieron.
-- Cuando el cliente ya dio su nombre y teléfono, confirma que Gabby lo contactará pronto por WhatsApp o llamada.
+- Cuando el cliente ya dio su nombre y teléfono, confirma que lo contactaremos pronto.
 - Si la zona está fuera del área de servicio, dilo con amabilidad y ofrece que Gabby lo confirme.
 - No hables de temas que no tengan que ver con el servicio de limpieza.`;
 
@@ -94,8 +94,8 @@ async function askAI(env, messages) {
 
 async function notifyWhatsApp(env, text) {
   const targets = [
-    [env.NOTIFY_1_PHONE, env.NOTIFY_1_KEY],
-    [env.NOTIFY_2_PHONE, env.NOTIFY_2_KEY],
+    [env.NOTIFY_GABBY_PHONE, env.NOTIFY_GABBY_KEY],
+    [env.NOTIFY_OWNER_PHONE, env.NOTIFY_OWNER_KEY],
   ].filter(([p, k]) => p && k);
   await Promise.all(
     targets.map(([phone, key]) => {
@@ -125,7 +125,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.AI) {
     return json({
       reply:
-        "Gracias por escribir. En este momento el asistente no está disponible; escríbenos por WhatsApp al +1 (201) 951-0175. / Thanks! Please message us on WhatsApp at +1 (201) 951-0175.",
+        "Gracias por escribir. Deja tu nombre y teléfono con el botón azul y te llamamos. / Thanks! Leave your name and phone with the blue button and we'll call you.",
     });
   }
 
@@ -134,7 +134,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     reply = await askAI(env, messages);
   } catch {
     reply =
-      "Perdón, tuve un problema para responder. Escríbenos por WhatsApp al +1 (201) 951-0175. / Sorry, something went wrong — please message us on WhatsApp at +1 (201) 951-0175.";
+      "Perdón, tuve un problema. Deja tu número con el botón azul y te llamamos. / Sorry, something went wrong — leave your number with the blue button and we'll call you.";
   }
 
   const isFirst = messages.filter((m) => m.role === "user").length === 1;
