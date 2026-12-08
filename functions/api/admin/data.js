@@ -21,7 +21,7 @@ export async function onRequestPost({ request, env }) {
   if (b.calls) {
     if (!env.RETELL_API_KEY) return json({ calls: [], error: "voice_not_configured" });
     if (b.callId) {
-      const g = await fetch("https://api.retellai.com/v1/get-call/" + encodeURIComponent(String(b.callId)), {
+      const g = await fetch("https://api.retellai.com/v2/get-call/" + encodeURIComponent(String(b.callId)), {
         headers: { authorization: "Bearer " + env.RETELL_API_KEY },
       });
       if (!g.ok) return json({ error: "retell_" + g.status });
