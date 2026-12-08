@@ -198,6 +198,30 @@
     .services-grid{grid-template-columns:1fr;}
     .nav .brand span.tagline{display:none;}
   }
+
+  /* chat con IA */
+  .chat-fab{position:fixed;bottom:92px;right:22px;width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--pink-dark);color:#fff;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 20px rgba(0,0,0,.25);z-index:61;}
+  .chat-fab svg{width:1.6rem;height:1.6rem;}
+  .chat-box{position:fixed;bottom:162px;right:22px;width:min(360px,calc(100vw - 32px));height:min(500px,calc(100vh - 200px));
+    background:#fff;border-radius:var(--radius);box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:62;
+    display:none;flex-direction:column;overflow:hidden;font-size:.95rem;}
+  .chat-box.open{display:flex;}
+  .chat-head{background:var(--pink-dark);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;}
+  .chat-head strong{font-size:1rem;}
+  .chat-head small{display:block;opacity:.85;font-size:.75rem;}
+  .chat-close{background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;line-height:1;}
+  .chat-msgs{flex:1;overflow-y:auto;padding:14px;background:var(--cream);display:flex;flex-direction:column;gap:8px;}
+  .chat-msg{max-width:85%;padding:9px 12px;border-radius:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;}
+  .chat-msg.bot{background:#fff;color:var(--charcoal);border:1px solid #f1e4e7;align-self:flex-start;border-bottom-left-radius:4px;}
+  .chat-msg.me{background:var(--pink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+  .chat-msg.typing{opacity:.6;font-style:italic;}
+  .chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid #f1e4e7;background:#fff;}
+  .chat-form input{flex:1;border:1px solid #e6d6da;border-radius:999px;padding:10px 14px;font:inherit;outline:none;}
+  .chat-form input:focus{border-color:var(--pink);}
+  .chat-form button{background:var(--pink-dark);color:#fff;border:none;border-radius:999px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer;}
+  .chat-form button:disabled{opacity:.5;cursor:default;}
 </style>
 </head>
 <body>
@@ -480,5 +504,66 @@
   document.getElementById('year').textContent = new Date().getFullYear();
 </script>
 
+<button class="chat-fab" id="chat-fab" aria-label="Chat">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+</button>
+<div class="chat-box" id="chat-box" role="dialog" aria-label="Chat Gabby's Maids">
+  <div class="chat-head">
+    <div><strong>Gabby's Maids</strong><small id="chat-sub"></small></div>
+    <button class="chat-close" id="chat-close" aria-label="Cerrar">&times;</button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <form class="chat-form" id="chat-form">
+    <input id="chat-input" autocomplete="off" maxlength="1000">
+    <button type="submit" id="chat-send"></button>
+  </form>
+</div>
+<script>
+(function(){
+  var box=document.getElementById('chat-box'), msgsEl=document.getElementById('chat-msgs'),
+      form=document.getElementById('chat-form'), input=document.getElementById('chat-input'),
+      send=document.getElementById('chat-send'), history=[], busy=false,
+      chatId=Math.random().toString(36).slice(2,8);
+  function en(){return document.documentElement.classList.contains('lang-en');}
+  function t(es,eng){return en()?eng:es;}
+  function labels(){
+    document.getElementById('chat-sub').textContent=t('Respuesta inmediata','Instant reply');
+    input.placeholder=t('Escribe tu mensaje…','Type your message…');
+    send.textContent=t('Enviar','Send');
+  }
+  function add(text,who,extra){
+    var d=document.createElement('div'); d.className='chat-msg '+who+(extra?' '+extra:''); d.textContent=text;
+    msgsEl.appendChild(d); msgsEl.scrollTop=msgsEl.scrollHeight; return d;
+  }
+  document.getElementById('chat-fab').addEventListener('click',function(){
+    labels(); box.classList.toggle('open');
+    if(box.classList.contains('open')){
+      if(!msgsEl.children.length){
+        add(t('¡Hola! Soy el asistente de Gabby\'s Maids. ¿En qué te puedo ayudar? Puedo darte información de nuestros servicios o ayudarte a pedir una cotización.',
+              'Hi! I\'m the Gabby\'s Maids assistant. How can I help? I can tell you about our services or help you request a quote.'),'bot');
+      }
+      input.focus();
+    }
+  });
+  document.getElementById('chat-close').addEventListener('click',function(){box.classList.remove('open');});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var text=input.value.trim(); if(!text||busy) return;
+    input.value=''; add(text,'me'); history.push({role:'user',content:text});
+    busy=true; send.disabled=true;
+    var typing=add(t('Escribiendo…','Typing…'),'bot','typing');
+    fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history,chatId:chatId})})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        var reply=(d&&d.reply)||t('Perdón, hubo un problema. Escríbenos por WhatsApp al +1 (201) 951-0175.','Sorry, something went wrong. Message us on WhatsApp at +1 (201) 951-0175.');
+        typing.remove(); add(reply,'bot'); history.push({role:'assistant',content:reply});
+      })
+      .catch(function(){
+        typing.remove(); add(t('Sin conexión. Escríbenos por WhatsApp al +1 (201) 951-0175.','Connection problem. Message us on WhatsApp at +1 (201) 951-0175.'),'bot');
+      })
+      .then(function(){busy=false; send.disabled=false; input.focus();});
+  });
+})();
+</script>
 </body>
 </html>
