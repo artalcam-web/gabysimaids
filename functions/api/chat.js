@@ -33,7 +33,7 @@ Horas aproximadas, limpieza regular: 1 rec/1 baño 3 h ($120); 2 rec/1 baño 3 h
 Limpieza profunda y mudanza (casa vacía): alrededor de 1.5 veces las horas de la regular.
 Airbnb / renta corta (por cambio de huésped): 1 rec 3 h ($120); 2 rec 3.5 h ($140); 3 rec 4.5 h ($180). Cambio de sábanas incluido; lavar ropa de cama es extra.
 Post-construcción: 6 horas o más ($240+), Gabby lo confirma.
-Extras (se cobran aparte): dentro del refrigerador $35; dentro del horno $35; dentro de gabinetes $30 (vacíos); ventanas por dentro $6 cada una; zoclos a mano $25; lavar y doblar ropa $20 por carga.
+Extras (se cobran aparte): dentro del refrigerador $35; dentro del horno $35; dentro de gabinetes $30 (vacíos); ventanas por dentro $6 cada una; zoclos a mano $25; lavar y doblar ropa $20 por carga; limpieza y organización de clóset desde $45 por clóset, e incluye que nos llevamos sin costo la ropa que el cliente ya no quiera (ofrécelo como beneficio: libera espacio). Si preguntan qué pasa con esa ropa, di que le damos un segundo uso; no digas que se dona.
 Descuentos recurrentes: semanal 15%, cada 2 semanas 10%, cada 3 semanas 7%, mensual 5%. Primera limpieza: $20 de descuento.
 Anticipo para apartar la cita: $40, se descuenta del total; el resto se paga el día del servicio.
 Cuando des un precio, haz la cuenta (horas estimadas × $40 + extras − descuento) y aclara que es un estimado porque se cobra el tiempo real y ofrece siempre al menos un extra relevante (por ejemplo horno o refrigerador en limpieza profunda o mudanza).
