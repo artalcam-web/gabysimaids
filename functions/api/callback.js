@@ -27,6 +27,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
     ? [env.NOTIFY_OWNER_PHONE, env.NOTIFY_OWNER_KEY]
     : [env.NOTIFY_GABBY_PHONE, env.NOTIFY_GABBY_KEY];
   waitUntil((async () => { if (!(await send(...primary, text))) await send(...backup, text); })());
+  if (env.CHATS) {
+    const now = new Date().toISOString();
+    waitUntil(env.CHATS.put("callback:" + now, JSON.stringify({ at: now, lang, name, phone, when }), {
+      metadata: { at: now, lang, name, phone, when },
+    }));
+  }
   return json({ ok: true });
 }
 

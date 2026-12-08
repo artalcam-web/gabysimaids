@@ -527,8 +527,11 @@
 (function(){
   var box=document.getElementById('chat-box'), msgsEl=document.getElementById('chat-msgs'),
       form=document.getElementById('chat-form'), input=document.getElementById('chat-input'),
-      send=document.getElementById('chat-send'), history=[], busy=false,
-      chatId=Math.random().toString(36).slice(2,8);
+      send=document.getElementById('chat-send'), history=[], busy=false, chatId=null;
+  // La conversación se guarda en este navegador para continuarla si el cliente regresa.
+  try { var saved=JSON.parse(localStorage.getItem('gm_chat')||'null'); if(saved&&saved.id&&Array.isArray(saved.h)){chatId=saved.id; history=saved.h;} } catch(e){}
+  if(!chatId){ chatId=(Date.now().toString(36)+Math.random().toString(36).slice(2,10)); }
+  function persist(){ try{ localStorage.setItem('gm_chat',JSON.stringify({id:chatId,h:history.slice(-60)})); }catch(e){} }
   function en(){return document.documentElement.classList.contains('lang-en');}
   function t(es,eng){return en()?eng:es;}
   function labels(){
@@ -543,6 +546,9 @@
   document.getElementById('chat-fab').addEventListener('click',function(){
     labels(); box.classList.toggle('open');
     if(box.classList.contains('open')){
+      if(!msgsEl.children.length && history.length){
+        history.forEach(function(m){ add(m.content, m.role==='user'?'me':'bot'); });
+      }
       if(!msgsEl.children.length){
         add(t('¡Hola! Soy el asistente de Gabby\'s Maids. ¿En qué te puedo ayudar? Puedo darte información de nuestros servicios o ayudarte a pedir una cotización.',
               'Hi! I\'m the Gabby\'s Maids assistant. How can I help? I can tell you about our services or help you request a quote.'),'bot');
@@ -554,14 +560,14 @@
   form.addEventListener('submit',function(e){
     e.preventDefault();
     var text=input.value.trim(); if(!text||busy) return;
-    input.value=''; add(text,'me'); history.push({role:'user',content:text});
+    input.value=''; add(text,'me'); history.push({role:'user',content:text}); persist();
     busy=true; send.disabled=true;
     var typing=add(t('Escribiendo…','Typing…'),'bot','typing');
-    fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history,chatId:chatId})})
+    fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history,chatId:chatId,lang:en()?'en':'es'})})
       .then(function(r){return r.json();})
       .then(function(d){
         var reply=(d&&d.reply)||t('Perdón, hubo un problema. Usa el botón azul para dejarnos tu número y te llamamos.','Sorry, something went wrong. Use the blue button to leave your number and we\'ll call you.');
-        typing.remove(); add(reply,'bot'); history.push({role:'assistant',content:reply});
+        typing.remove(); add(reply,'bot'); history.push({role:'assistant',content:reply}); persist();
       })
       .catch(function(){
         typing.remove(); add(t('Sin conexión. Intenta de nuevo en un momento.','Connection problem. Please try again in a moment.'),'bot');

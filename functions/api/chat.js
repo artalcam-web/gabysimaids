@@ -109,6 +109,23 @@ async function notifyWhatsApp(env, text) {
   );
 }
 
+async function saveChat(env, chatId, userText, reply, lang, request) {
+  if (!env.CHATS) return;
+  const key = "chat:" + chatId;
+  const now = new Date().toISOString();
+  let rec = null;
+  try { rec = await env.CHATS.get(key, "json"); } catch {}
+  if (!rec) rec = { id: chatId, started: now, lang, city: (request.cf && request.cf.city) || "", messages: [] };
+  rec.updated = now;
+  if (lang) rec.lang = lang;
+  rec.messages.push({ role: "user", content: userText, at: now }, { role: "assistant", content: reply, at: now });
+  if (rec.messages.length > 400) rec.messages = rec.messages.slice(-400);
+  const phone = (rec.messages.filter((m) => m.role === "user").map((m) => m.content).join(" ").match(/\+?\d[\d\s().-]{8,}\d/) || [""])[0];
+  await env.CHATS.put(key, JSON.stringify(rec), {
+    metadata: { started: rec.started, updated: now, n: rec.messages.length, preview: rec.messages[0].content.slice(0, 80), phone, lang: rec.lang },
+  });
+}
+
 export async function onRequestPost({ request, env, waitUntil }) {
   let body;
   try {
@@ -120,7 +137,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!messages.length || messages[messages.length - 1].role !== "user") {
     return json({ error: "bad_request" }, 400);
   }
-  const chatId = String(body.chatId || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8) || "sin-id";
+  const chatId = String(body.chatId || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 24) || "sinid" + Date.now();
   const lastUser = messages[messages.length - 1].content;
 
   if (!env.AI) {
@@ -143,6 +160,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     (isFirst ? "🆕 Nuevo chat en gabbysmaids.com" : "💬 Chat gabbysmaids.com") +
     ` (#${chatId})\n\nCliente: ${lastUser.slice(0, 600)}\n\nIA respondió: ${reply.slice(0, 600)}`;
   waitUntil(notifyWhatsApp(env, notice));
+  waitUntil(saveChat(env, chatId, lastUser, reply, String(body.lang || ""), request));
 
   return json({ reply });
 }
