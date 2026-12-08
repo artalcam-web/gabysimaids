@@ -213,6 +213,17 @@
   @media (max-width:900px){.steps-grid{grid-template-columns:1fr 1fr;}.info-grid{grid-template-columns:1fr;}}
   @media (max-width:560px){.steps-grid{grid-template-columns:1fr;}}
 
+
+  /* precios */
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px;}
+  .price-card{background:white;border-radius:var(--radius);padding:24px 22px;border:1px solid #f4e7ea;box-shadow:0 6px 20px rgba(47,43,44,.06);}
+  .price-card h3{font-family:inherit;font-size:1.05rem;margin-bottom:10px;}
+  .price-card table{width:100%;border-collapse:collapse;font-size:.92rem;}
+  .price-card td{padding:6px 0;border-bottom:1px solid #f6edef;}
+  .price-card td:last-child{text-align:right;font-weight:600;color:var(--pink-dark);white-space:nowrap;}
+  .price-note{margin-top:18px;font-size:.85rem;color:var(--gray);text-align:center;}
+  @media (max-width:900px){.price-grid{grid-template-columns:1fr;}}
+
   /* chat con IA */
   .chat-fab{position:fixed;bottom:92px;right:22px;width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;
     background:var(--pink-dark);color:#fff;display:flex;align-items:center;justify-content:center;
@@ -440,6 +451,23 @@
   </div>
 </section>
 
+<section id="precios" style="background:var(--pink-light);">
+  <div class="container">
+    <div class="center" style="max-width:640px;">
+      <span class="eyebrow" data-lang="es">Precios</span>
+      <span class="eyebrow" data-lang="en">Pricing</span>
+      <h2 data-lang="es">Precios claros, sin sorpresas</h2>
+      <h2 data-lang="en">Clear prices, no surprises</h2>
+    </div>
+    <div class="price-grid">
+      <div class="price-card"><h3 data-lang="es">Limpieza regular</h3><h3 data-lang="en">Standard cleaning</h3><table><tr><td><span data-lang="es">Estudio o 1 rec. / 1 baño</span><span data-lang="en">Studio or 1 bed / 1 bath</span></td><td>$99</td></tr><tr><td><span data-lang="es">2 rec. / 1 baño</span><span data-lang="en">2 bed / 1 bath</span></td><td>$119</td></tr><tr><td><span data-lang="es">2 rec. / 2 baños</span><span data-lang="en">2 bed / 2 bath</span></td><td>$145</td></tr><tr><td><span data-lang="es">3 rec. / 1–2 baños</span><span data-lang="en">3 bed / 1–2 bath</span></td><td>$175</td></tr><tr><td><span data-lang="es">4+ rec.</span><span data-lang="en">4+ bed</span></td><td>desde/from $219</td></tr></table></div>
+      <div class="price-card"><h3 data-lang="es">Servicios especiales</h3><h3 data-lang="en">Special services</h3><table><tr><td><span data-lang="es">Limpieza profunda</span><span data-lang="en">Deep cleaning</span></td><td>+50%</td></tr><tr><td><span data-lang="es">Mudanza (casa vacía)</span><span data-lang="en">Move in / out (empty)</span></td><td>+50%</td></tr><tr><td><span data-lang="es">Airbnb 1 rec.</span><span data-lang="en">Airbnb 1 bed</span></td><td>$95</td></tr><tr><td><span data-lang="es">Airbnb 2 rec.</span><span data-lang="en">Airbnb 2 bed</span></td><td>$125</td></tr><tr><td><span data-lang="es">Airbnb 3 rec.</span><span data-lang="en">Airbnb 3 bed</span></td><td>$160</td></tr><tr><td><span data-lang="es">Post-construcción</span><span data-lang="en">Post-construction</span></td><td>desde/from $250</td></tr></table></div>
+      <div class="price-card"><h3 data-lang="es">Extras</h3><h3 data-lang="en">Add-ons</h3><table><tr><td><span data-lang="es">Dentro del refrigerador</span><span data-lang="en">Inside fridge</span></td><td>$35</td></tr><tr><td><span data-lang="es">Dentro del horno</span><span data-lang="en">Inside oven</span></td><td>$35</td></tr><tr><td><span data-lang="es">Dentro de gabinetes</span><span data-lang="en">Inside cabinets</span></td><td>$30</td></tr><tr><td><span data-lang="es">Ventanas por dentro</span><span data-lang="en">Interior windows</span></td><td>$6 c/u · each</td></tr><tr><td><span data-lang="es">Zoclos a mano</span><span data-lang="en">Baseboards by hand</span></td><td>$25</td></tr><tr><td><span data-lang="es">Lavar y doblar ropa</span><span data-lang="en">Laundry wash & fold</span></td><td>$20 / carga · load</td></tr><tr><td><span data-lang="es">Hora extra</span><span data-lang="en">Extra hour</span></td><td>$35</td></tr></table></div>
+    </div>
+    <p class="price-note"><span data-lang="es">Descuentos para clientes recurrentes: semanal 15%, cada 2 semanas 10%, cada 3 semanas 7%, mensual 5%. Primera limpieza: $20 de descuento. Los precios son estimados; el precio final se confirma antes de agendar.</span><span data-lang="en">Recurring discounts: weekly 15%, every 2 weeks 10%, every 3 weeks 7%, monthly 5%. First cleaning: $20 off. Prices are estimates; the final price is confirmed before booking.</span></p>
+  </div>
+</section>
+
 <section id="como-funciona">
   <div class="container">
     <div class="center" style="max-width:640px;">
@@ -459,8 +487,8 @@
         <p data-lang="en">A clear price based on your home's size and the service, no fine print.</p></div>
       <div class="step"><span class="num">3</span>
         <h3 data-lang="es">Aparta con un anticipo</h3><h3 data-lang="en">Reserve with a deposit</h3>
-        <p data-lang="es">Tu cita queda confirmada con un anticipo, con tarjeta (Stripe) o Zelle.</p>
-        <p data-lang="en">Your appointment is confirmed with a deposit, by card (Stripe) or Zelle.</p></div>
+        <p data-lang="es">Tu cita queda confirmada con un anticipo de $40, con tarjeta (Stripe) o Zelle. Se descuenta del total.</p>
+        <p data-lang="en">Your appointment is confirmed with a $40 deposit, by card (Stripe) or Zelle. It is applied to your total.</p></div>
       <div class="step"><span class="num">4</span>
         <h3 data-lang="es">Disfruta tu casa limpia</h3><h3 data-lang="en">Enjoy your clean home</h3>
         <p data-lang="es">Gabby llega a la hora acordada y deja tu casa impecable.</p>
@@ -479,7 +507,7 @@
         <h3 data-lang="es">Visitas recurrentes</h3><h3 data-lang="en">Recurring visits</h3>
         <ul>
           <li><span data-lang="es">Semanal, cada 2 semanas, cada 3 semanas o mensual.</span><span data-lang="en">Weekly, every 2 weeks, every 3 weeks or monthly.</span></li>
-          <li><span data-lang="es">Los clientes recurrentes tienen tarifa preferencial.</span><span data-lang="en">Recurring clients get a preferred rate.</span></li>
+          <li><span data-lang="es">Hasta 15% de descuento para clientes recurrentes.</span><span data-lang="en">Up to 15% off for recurring clients.</span></li>
           <li><span data-lang="es">Para la primera visita recomendamos una limpieza profunda.</span><span data-lang="en">For your first visit we recommend a deep cleaning.</span></li>
         </ul>
       </div>
