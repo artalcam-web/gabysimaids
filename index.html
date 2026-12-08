@@ -672,11 +672,14 @@
     <button class="chat-close" id="call-close" aria-label="Cerrar">&times;</button>
   </div>
   <form class="call-body" id="call-form">
-    <p id="call-intro"></p>
     <div class="lang-pick">
       <button type="button" data-l="en">English</button>
       <button type="button" data-l="es">Español</button>
     </div>
+    <button type="button" class="call-send" id="voice-start"></button>
+    <button type="button" class="call-send" id="voice-end" style="display:none;background:#e53935;"></button>
+    <p id="voice-status" style="text-align:center;"></p>
+    <p id="call-intro" style="border-top:1px solid #d9dfe7;padding-top:10px;"></p>
     <input id="call-name" maxlength="80" required>
     <input id="call-phone" type="tel" maxlength="30" required>
     <select id="call-when"></select>
@@ -693,7 +696,9 @@ function openChat(){var b=document.getElementById('chat-box'); if(!b.classList.c
   function labels(){
     document.getElementById('call-title').textContent=t('Te llamamos','We\'ll call you');
     document.getElementById('call-sub').textContent=t('Déjanos tu número','Leave your number');
-    document.getElementById('call-intro').textContent=t('Elige el idioma, deja tu nombre y teléfono, y te devolvemos la llamada lo antes posible.','Choose a language, leave your name and phone, and we\'ll call you back as soon as possible.');
+    document.getElementById('call-intro').textContent=t('¿Prefieres que te llamemos? Deja tu nombre y teléfono:','Prefer a call back? Leave your name and phone:');
+    document.getElementById('voice-start').textContent=t('🎙️ Hablar ahora con nuestra asistente','🎙️ Talk now with our assistant');
+    document.getElementById('voice-end').textContent=t('Colgar','Hang up');
     document.getElementById('call-name').placeholder=t('Tu nombre','Your name');
     document.getElementById('call-phone').placeholder=t('Tu teléfono','Your phone number');
     var w=document.getElementById('call-when'); w.innerHTML='';
@@ -703,6 +708,28 @@ function openChat(){var b=document.getElementById('chat-box'); if(!b.classList.c
   }
   function pick(l){lang=l; [].forEach.call(document.querySelectorAll('.lang-pick button'),function(b){b.classList.toggle('sel',b.getAttribute('data-l')===l);});}
   [].forEach.call(document.querySelectorAll('.lang-pick button'),function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-l'));});});
+  var vcall=null, vstart=document.getElementById('voice-start'), vend=document.getElementById('voice-end'), vst=document.getElementById('voice-status');
+  function vreset(){vcall=null; vstart.style.display=''; vend.style.display='none'; vstart.disabled=false;}
+  vstart.addEventListener('click',function(){
+    vstart.disabled=true; vst.textContent=t('Conectando…','Connecting…');
+    import('https://cdn.jsdelivr.net/npm/retell-client-js-sdk@3.0.4/+esm').then(function(m){
+      var client=new m.RetellClient({key:'proxy',fetch:function(url,init){
+        var u=String(url);
+        if(u.indexOf('/v3/create-web-call')>-1){
+          var b={}; try{b=JSON.parse(init.body||'{}');}catch(e){}
+          b.lang=lang; init=Object.assign({},init,{body:JSON.stringify(b)});
+          return fetch('/api/voice/create-web-call',init);
+        }
+        return fetch(url,init);
+      }});
+      vcall=client.createWebCall({agent_id:'site',hooks:{
+        onStatus:function(s){ if(s==='live'){vst.textContent=t('En llamada. Habla con confianza 🙂','On the call. Go ahead and talk 🙂'); vstart.style.display='none'; vend.style.display='';} },
+        onEnd:function(){vst.textContent=t('Llamada terminada. ¡Gracias!','Call ended. Thank you!'); vreset();},
+        onError:function(){vst.textContent=t('La llamada no está disponible ahora. Déjanos tu número abajo y te llamamos.','Voice calls are not available right now. Leave your number below and we\'ll call you.'); vreset();}
+      }});
+    }).catch(function(){vst.textContent=t('No se pudo iniciar la llamada. Déjanos tu número abajo.','Could not start the call. Leave your number below.'); vreset();});
+  });
+  vend.addEventListener('click',function(){ if(vcall){ try{vcall.end();}catch(e){} } vreset(); vst.textContent=t('Llamada terminada.','Call ended.'); });
   document.getElementById('call-fab').addEventListener('click',function(){
     labels(); document.getElementById('chat-box').classList.remove('open'); box.classList.toggle('open');
   });
