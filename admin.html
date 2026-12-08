@@ -45,7 +45,7 @@
 <div id="app" style="display:none;">
   <header><h1>Conversaciones</h1><div><button id="refresh">Actualizar</button> <button id="logout">Salir</button></div></header>
   <div class="wrap">
-    <div class="tabs"><button id="t-chats" class="sel">Chats</button><button id="t-calls">Pedir llamada</button></div>
+    <div class="tabs"><button id="t-chats" class="sel">Chats</button><button id="t-voice">Llamadas</button><button id="t-calls">Pedir llamada</button></div>
     <div id="view"></div>
   </div>
 </div>
@@ -69,6 +69,8 @@
   function render(){
     document.getElementById('t-chats').classList.toggle('sel',tab==='chats');
     document.getElementById('t-calls').classList.toggle('sel',tab==='calls');
+    document.getElementById('t-voice').classList.toggle('sel',tab==='voice');
+    if(tab==='voice'){ renderVoice(); return; }
     var html='<div class="list">';
     if(tab==='chats'){
       if(!data.chats.length) html+='<p class="empty">Todavía no hay conversaciones.</p>';
@@ -84,6 +86,29 @@
     view.innerHTML=html+'</div>';
     [].forEach.call(view.querySelectorAll('.item[data-id]'),function(el){ el.addEventListener('click',function(){ openChat(el.getAttribute('data-id')); }); });
   }
+  var voice=null;
+  function renderVoice(){
+    if(!voice){ view.innerHTML='<p class="empty">Cargando llamadas…</p>'; api({calls:true}).then(function(r){ voice=r.j; if(tab==='voice') renderVoice(); }); return; }
+    var html='<div class="list">';
+    if(voice.error) html+='<p class="empty">No se pudieron traer las llamadas ('+esc(voice.error)+').</p>';
+    else if(!voice.calls.length) html+='<p class="empty">Todavía no hay llamadas.</p>';
+    voice.calls.forEach(function(c,i){
+      var mins=c.duration?Math.max(1,Math.round(c.duration/60000)):0;
+      html+='<div class="item" data-v="'+i+'"><div class="top"><span>'+fmt(c.start?new Date(c.start).toISOString():'')+(c.lang?'<span class="tag">'+esc(c.lang)+'</span>':'')+'</span><span>'+(mins?mins+' min':esc(c.status))+'</span></div><div class="prev">'+esc((c.summary||c.transcript||'').slice(0,140))+'</div></div>';
+    });
+    view.innerHTML=html+'</div>';
+    [].forEach.call(view.querySelectorAll('.item[data-v]'),function(el){ el.addEventListener('click',function(){
+      var c=voice.calls[+el.getAttribute('data-v')];
+      var h='<div class="conv"><button class="back">← Volver</button><p style="font-size:.85rem;color:var(--gray);margin-bottom:8px;">'+fmt(c.start?new Date(c.start).toISOString():'')+'</p>';
+      if(c.recording) h+='<audio controls src="'+esc(c.recording)+'" style="width:100%;margin-bottom:10px;"></audio>';
+      if(c.summary) h+='<div class="msg assistant" style="max-width:100%;"><b>Resumen:</b> '+esc(c.summary)+'</div>';
+      (c.transcript||'').split('\n').filter(Boolean).forEach(function(line){
+        var isAgent=/^Agent:/i.test(line), txt=line.replace(/^(Agent|User):\s*/i,'');
+        h+='<div class="msg '+(isAgent?'assistant':'user')+'">'+esc(txt)+'<small>'+(isAgent?'Andrea':'Cliente')+'</small></div>';
+      });
+      view.innerHTML=h+'</div>'; view.querySelector('.back').addEventListener('click',renderVoice); window.scrollTo(0,0);
+    }); });
+  }
   function openChat(id){
     view.innerHTML='<p class="empty">Cargando…</p>';
     api({chatId:id}).then(function(r){
@@ -98,10 +123,11 @@
   function logout(msg){ pw=''; try{sessionStorage.removeItem('gm_admin');}catch(e){} document.getElementById('app').style.display='none'; document.getElementById('login').style.display=''; document.getElementById('err').textContent=msg||''; }
   document.getElementById('go').addEventListener('click',function(){ pw=document.getElementById('pw').value; document.getElementById('err').textContent=''; load(); });
   document.getElementById('pw').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('go').click(); });
-  document.getElementById('refresh').addEventListener('click',load);
+  document.getElementById('refresh').addEventListener('click',function(){ voice=null; load(); });
   document.getElementById('logout').addEventListener('click',function(){ logout(''); });
   document.getElementById('t-chats').addEventListener('click',function(){ tab='chats'; render(); });
   document.getElementById('t-calls').addEventListener('click',function(){ tab='calls'; render(); });
+  document.getElementById('t-voice').addEventListener('click',function(){ tab='voice'; render(); });
   if(pw) load();
 })();
 </script>

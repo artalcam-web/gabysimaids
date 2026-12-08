@@ -18,6 +18,31 @@ export async function onRequestPost({ request, env }) {
     await new Promise((r) => setTimeout(r, 800));
     return json({ error: "wrong_password" }, 401);
   }
+  if (b.calls) {
+    if (!env.RETELL_API_KEY) return json({ calls: [], error: "voice_not_configured" });
+    const body = { sort_order: "descending", limit: 50 };
+    if (env.RETELL_AGENT_ID) body.filter_criteria = { agent_id: [env.RETELL_AGENT_ID] };
+    const r = await fetch("https://api.retellai.com/v2/list-calls", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + env.RETELL_API_KEY },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) return json({ calls: [], error: "retell_" + r.status, detail: (await r.text()).slice(0, 300) });
+    const list = await r.json();
+    const arr = Array.isArray(list) ? list : (list.calls || list.items || []);
+    return json({
+      calls: arr.map((c) => ({
+        id: c.call_id,
+        start: c.start_timestamp || null,
+        duration: c.duration_ms || (c.end_timestamp && c.start_timestamp ? c.end_timestamp - c.start_timestamp : null),
+        status: c.call_status || "",
+        lang: (c.retell_llm_dynamic_variables && c.retell_llm_dynamic_variables.preferred_language) || "",
+        summary: (c.call_analysis && c.call_analysis.call_summary) || "",
+        transcript: c.transcript || "",
+        recording: c.recording_url || "",
+      })),
+    });
+  }
   if (b.chatId) {
     const rec = await env.CHATS.get("chat:" + String(b.chatId).replace(/[^a-zA-Z0-9]/g, ""), "json");
     return json({ chat: rec });
