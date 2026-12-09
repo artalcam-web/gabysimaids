@@ -505,6 +505,8 @@
     <div class="foot-links">
       <span>Union City, NJ</span>
       <a href="#" onclick="openChat();return false;">Chat</a>
+      <a href="/privacy.html"><span data-lang="es">Privacidad</span><span data-lang="en">Privacy</span></a>
+      <a href="/terms.html"><span data-lang="es">Términos y SMS</span><span data-lang="en">Terms &amp; SMS</span></a>
     </div>
     <div style="margin-top:14px;font-size:.75rem;">© <span id="year"></span> Gabby's Maids. <span data-lang="es">Todos los derechos reservados.</span><span data-lang="en">All rights reserved.</span></div>
   </div>
@@ -618,6 +620,7 @@
     <input id="call-name" maxlength="80" required>
     <input id="call-phone" type="tel" maxlength="30" required>
     <select id="call-when"></select>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:.78rem;line-height:1.35;color:#475569;"><input type="checkbox" id="call-sms" style="margin-top:3px;width:auto;"><span><span data-lang="es">Acepto recibir mensajes de texto de Gabby's Maids sobre mi cotización y cita. La frecuencia varía. Pueden aplicar tarifas de mensajes y datos. Responde STOP para cancelar o HELP para ayuda. No es requisito para contratar. <a href="/terms.html" target="_blank">Términos</a> · <a href="/privacy.html" target="_blank">Privacidad</a></span><span data-lang="en">I agree to receive text messages from Gabby's Maids about my quote and appointment. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. <a href="/terms.html" target="_blank">Terms</a> · <a href="/privacy.html" target="_blank">Privacy</a></span></span></label>
     <button class="call-send" id="call-send" type="submit"></button>
     <p id="call-msg" style="font-weight:600;"></p>
   </form>
@@ -673,7 +676,7 @@ function openChat(){var b=document.getElementById('chat-box'); if(!b.classList.c
   form.addEventListener('submit',function(e){
     e.preventDefault(); if(sent) return;
     var send=document.getElementById('call-send'), msg=document.getElementById('call-msg');
-    var data={lang:lang,name:document.getElementById('call-name').value.trim(),phone:document.getElementById('call-phone').value.trim(),when:document.getElementById('call-when').value};
+    var data={lang:lang,name:document.getElementById('call-name').value.trim(),phone:document.getElementById('call-phone').value.trim(),when:document.getElementById('call-when').value,sms:document.getElementById('call-sms').checked};
     if((data.phone.match(/\d/g)||[]).length<10){msg.textContent=t('Escribe un teléfono válido (10 dígitos).','Please enter a valid phone (10 digits).');return;}
     send.disabled=true; msg.textContent='';
     fetch('/api/callback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})

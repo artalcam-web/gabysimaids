@@ -19,7 +19,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const when = { asap: "lo antes posible", morning: "mañana", afternoon: "tarde", evening: "noche" }[b.when] || "lo antes posible";
   if (!name || (phone.match(/\d/g) || []).length < 10) return json({ ok: false }, 400);
 
-  const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}`;
+  const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}\nAcepta SMS: ${b.sms ? "sí" : "no"}`;
   const primary = lang === "es"
     ? [env.NOTIFY_GABBY_PHONE, env.NOTIFY_GABBY_KEY]
     : [env.NOTIFY_OWNER_PHONE, env.NOTIFY_OWNER_KEY];
@@ -29,7 +29,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   waitUntil((async () => { if (!(await send(...primary, text))) await send(...backup, text); })());
   if (env.CHATS) {
     const now = new Date().toISOString();
-    waitUntil(env.CHATS.put("callback:" + now, JSON.stringify({ at: now, lang, name, phone, when }), {
+    waitUntil(env.CHATS.put("callback:" + now, JSON.stringify({ at: now, lang, name, phone, when, sms_consent: !!b.sms, consent_text_version: "2026-12-09" }), {
       metadata: { at: now, lang, name, phone, when },
     }));
   }
