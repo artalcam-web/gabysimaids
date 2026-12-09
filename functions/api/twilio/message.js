@@ -3,20 +3,8 @@
 // (POST) a https://gabbysmaids.com/api/twilio/message
 // Variable secreta opcional (recomendada): TWILIO_AUTH_TOKEN para validar la firma de Twilio.
 import { askAI, notifyWhatsApp, saveChat, splitEscalation, loadHistory } from "../../../lib/assistant.js";
+import { xml, esc, validSignature } from "../../../lib/twilio.js";
 
-const xml = (body) =>
-  new Response(body, { headers: { "content-type": "text/xml; charset=utf-8" } });
-const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-async function validSignature(request, params, token) {
-  const sig = request.headers.get("x-twilio-signature") || "";
-  const url = request.url;
-  const data = url + Object.keys(params).sort().map((k) => k + params[k]).join("");
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(token), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
-  const b64 = btoa(String.fromCharCode(...new Uint8Array(mac)));
-  return b64 === sig;
-}
 
 export async function onRequestPost({ request, env, waitUntil }) {
   const form = await request.formData();
