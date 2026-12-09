@@ -1,14 +1,7 @@
-// "Te llamamos": el cliente deja su número y avisamos por WhatsApp (CallMeBot).
-// Inglés -> dueño (NOTIFY_OWNER_*). Español -> Gabby (NOTIFY_GABBY_*).
+// "Te llamamos": el cliente deja su número y avisamos al equipo (SMS por Twilio).
+import { notifyWhatsApp } from "../../lib/assistant.js";
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
-
-async function send(phone, key, text) {
-  if (!phone || !key) return false;
-  const url = "https://api.callmebot.com/whatsapp.php?phone=" + encodeURIComponent(phone) +
-    "&text=" + encodeURIComponent(text) + "&apikey=" + encodeURIComponent(key);
-  try { const r = await fetch(url); return r.ok; } catch { return false; }
-}
 
 export async function onRequestPost({ request, env, waitUntil }) {
   let b;
@@ -20,13 +13,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (!name || (phone.match(/\d/g) || []).length < 10) return json({ ok: false }, 400);
 
   const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}\nAcepta SMS: ${b.sms ? "sí" : "no"}`;
-  const primary = lang === "es"
-    ? [env.NOTIFY_GABBY_PHONE, env.NOTIFY_GABBY_KEY]
-    : [env.NOTIFY_OWNER_PHONE, env.NOTIFY_OWNER_KEY];
-  const backup = lang === "es"
-    ? [env.NOTIFY_OWNER_PHONE, env.NOTIFY_OWNER_KEY]
-    : [env.NOTIFY_GABBY_PHONE, env.NOTIFY_GABBY_KEY];
-  waitUntil((async () => { if (!(await send(...primary, text))) await send(...backup, text); })());
+  waitUntil(notifyWhatsApp(env, text));
   if (b.sms && env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN) {
     const to = "+1" + phone.replace(/\D/g, "").slice(-10);
     const body = lang === "es"
