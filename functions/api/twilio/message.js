@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const history = await loadHistory(env, chatId);
   const messages = [...history, { role: "user", content: userText }];
-  const style = `\nCanal: ${isWA ? "WhatsApp" : "mensaje de texto SMS"}. Responde corto (máximo 3 oraciones), sin formato markdown. El teléfono del cliente es ${from.replace("whatsapp:", "")}; no se lo vuelvas a pedir.`;
+  const style = `\nCanal: ${isWA ? "WhatsApp" : "mensaje de texto SMS"}. Responde corto (máximo 3 oraciones), sin formato markdown. El teléfono del cliente es ${from.replace("whatsapp:", "")}; no se lo vuelvas a pedir. No menciones botones ni el sitio web. Si pide hablar con una persona, dile que Gabby o el equipo le escribirán o llamarán pronto a este mismo número.`;
   let reply;
   try {
     reply = env.AI ? await askAI(env, messages, style) : "";
