@@ -75,7 +75,7 @@
     if(tab==='chats'){
       if(!data.chats.length) html+='<p class="empty">Todavía no hay conversaciones.</p>';
       data.chats.forEach(function(c){
-        html+='<div class="item" data-id="'+esc(c.id)+'"><div class="top"><span>'+fmt(c.updated)+(c.lang?'<span class="tag">'+esc(c.lang.toUpperCase())+'</span>':'')+(c.phone?'<span class="tag">📞 '+esc(c.phone)+'</span>':'')+'</span><span>'+esc(Math.round((c.n||0)/2))+' msj</span></div><div class="prev">'+esc(c.preview||'')+'</div></div>';
+        html+='<div class="item" data-id="'+esc(c.id)+'"><div class="top"><span>'+fmt(c.updated)+(c.channel&&c.channel!=='web'?'<span class="tag">'+(c.channel==='whatsapp'?'WhatsApp':'SMS')+'</span>':'<span class="tag">Web</span>')+(c.lang?'<span class="tag">'+esc(c.lang.toUpperCase())+'</span>':'')+(c.phone?'<span class="tag">📞 '+esc(c.phone)+'</span>':'')+'</span><span>'+esc(Math.round((c.n||0)/2))+' msj</span></div><div class="prev">'+esc(c.preview||'')+'</div></div>';
       });
     } else {
       if(!data.callbacks.length) html+='<p class="empty">Nadie ha pedido llamada todavía.</p>';
