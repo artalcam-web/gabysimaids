@@ -27,6 +27,17 @@ export async function onRequestPost({ request, env, waitUntil }) {
     ? [env.NOTIFY_OWNER_PHONE, env.NOTIFY_OWNER_KEY]
     : [env.NOTIFY_GABBY_PHONE, env.NOTIFY_GABBY_KEY];
   waitUntil((async () => { if (!(await send(...primary, text))) await send(...backup, text); })());
+  if (b.sms && env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN) {
+    const to = "+1" + phone.replace(/\D/g, "").slice(-10);
+    const body = lang === "es"
+      ? "Gabby's Maids: ¡Gracias! Te contactaremos pronto sobre tu limpieza. Recibirás mensajes sobre tu cotización y cita. Frecuencia variable. Pueden aplicar tarifas. Responde STOP para cancelar, HELP para ayuda."
+      : "Gabby's Maids: Thanks! We'll contact you soon about your cleaning. You'll get texts about your quote and appointment. Msg frequency varies. Msg & data rates may apply. Reply STOP to opt out, HELP for help.";
+    waitUntil(fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.TWILIO_ACCOUNT_SID}/Messages.json`, {
+      method: "POST",
+      headers: { authorization: "Basic " + btoa(env.TWILIO_ACCOUNT_SID + ":" + env.TWILIO_AUTH_TOKEN), "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ To: to, From: env.TWILIO_FROM || "+15512840449", Body: body }),
+    }).catch(() => {}));
+  }
   if (env.CHATS) {
     const now = new Date().toISOString();
     waitUntil(env.CHATS.put("callback:" + now, JSON.stringify({ at: now, lang, name, phone, when, sms_consent: !!b.sms, consent_text_version: "2026-12-09" }), {
