@@ -1,0 +1,9 @@
+name = "gabbys-mailer"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Solo puede enviar a correos verificados en Email Routing de esta cuenta.
+send_email = [
+  { name = "EMAIL", allowed_sender_addresses = ["avisos@gabbysmaids.com"] }
+]
