@@ -15,7 +15,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const raw = callId && env.CHATS ? await env.CHATS.get("retellcall:" + callId) : null;
   if (!raw) return json({ result: "Transfer is not available on this call. Offer to take a message and have someone call back." });
   const info = JSON.parse(raw);
-  const lang = String(args.language || "").toLowerCase().startsWith("en") ? "en" : "es";
+  const q = new URL(request.url).searchParams.get("lang") || args.language || "";
+  const lang = String(q).toLowerCase().startsWith("en") ? "en" : "es";
 
   if (!env.TWILIO_ACCOUNT_SID || !env.TWILIO_AUTH_TOKEN) {
     waitUntil(notifyWhatsApp(env, `📞 Cliente pidió hablar con alguien (llamada ${info.from}). Motivo: ${args.reason || "-"}. Devolver la llamada.`));
