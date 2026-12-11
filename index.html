@@ -298,8 +298,9 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:""};
   if(c.ga4Id){var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id='+c.ga4Id;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',c.ga4Id);}
   document.addEventListener('click',function(e){
     var a=e.target.closest('[data-track]'); if(!a) return; var k=a.getAttribute('data-track');
-    var meta={call:['Contact',{method:'phone'}],whatsapp:['Contact',{method:'whatsapp'}],chat:['Lead',{method:'chat'}],webcall:['Contact',{method:'web_call'}],sms:['Contact',{method:'sms'}]}[k];
+    var meta={call:['Contact',{method:'phone'}],whatsapp:['Contact',{method:'whatsapp'}],chat:['Contact',{method:'chat'}],webcall:['Contact',{method:'web_call'}],sms:['Contact',{method:'sms'}]}[k];
     if(window.fbq&&meta) fbq('track',meta[0],meta[1]);
+    if(window.fbq&&k==='chat') fbq('track','Lead',{method:'chat'});
     if(window.gtag) gtag('event',k==='chat'?'generate_lead':'contact',{method:k==='call'?'phone':k==='webcall'?'web_call':k});
   },true);
 })(window.GM_TRACK);
@@ -742,7 +743,7 @@ function openChat(){var b=document.getElementById('chat-box'); if(!b.classList.c
     send.disabled=true; msg.textContent='';
     fetch('/api/callback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)})
       .then(function(r){return r.json();})
-      .then(function(d){ if(d&&d.ok){ sent=true; msg.textContent=lang==='es'?'¡Listo! Gabby te llamará pronto.':'Done! We\'ll call you back shortly.'; } else { send.disabled=false; msg.textContent=t('No se pudo enviar. Intenta de nuevo.','Could not send. Please try again.'); } })
+      .then(function(d){ if(d&&d.ok){ sent=true; if(window.fbq){fbq('track','Contact',{method:'callback'});fbq('track','Lead',{method:'callback'});} if(window.gtag) gtag('event','generate_lead',{method:'callback'}); msg.textContent=lang==='es'?'¡Listo! Gabby te llamará pronto.':'Done! We\'ll call you back shortly.'; } else { send.disabled=false; msg.textContent=t('No se pudo enviar. Intenta de nuevo.','Could not send. Please try again.'); } })
       .catch(function(){ send.disabled=false; msg.textContent=t('Sin conexión. Intenta de nuevo.','Connection problem. Please try again.'); });
   });
 })();
