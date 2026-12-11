@@ -1,5 +1,5 @@
 // Datos para el panel privado. Requiere la variable ADMIN_PASSWORD en Cloudflare.
-// Opcionales: OWNER_PASSWORD (si existe, solo con ella se ve el costo de Retell)
+// Opcionales: OWNER_PASSWORD (solo con ella se ve el costo de Retell; con ADMIN_PASSWORD solo el precio al cliente)
 // y BILLING_MULTIPLIER (cuánto se cobra por cada dólar de Retell; 2 por defecto).
 import { DEFAULT_MASTER, DEFAULT_TEXT_RULES, getPromptConfig, clearPromptCache } from "../../../lib/assistant.js";
 import { getVoicePrompt, stripMaster, pushVoicePrompt, callsSince } from "../../../lib/retell.js";
@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env }) {
     await new Promise((r) => setTimeout(r, 800));
     return json({ error: "wrong_password" }, 401);
   }
-  const isOwner = isOwnerPw || !env.OWNER_PASSWORD;
+  const isOwner = isOwnerPw; // sin OWNER_PASSWORD nadie ve el costo de Retell
   const voiceOk = !!(env.RETELL_API_KEY && env.RETELL_AGENT_ID);
 
   if (b.prompt === "get") {

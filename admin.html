@@ -169,7 +169,7 @@
       var h='<div class="pf"><label>Minutos de llamadas por mes</label><div class="hint">Llamadas atendidas por la asistente de voz (teléfono y botón del sitio).'+(u.owner?' Se cobra '+u.multiplier+' × lo que cobra Retell.':'')+'</div>';
       if(!u.months.length) h+='<p class="empty">Todavía no hay llamadas en los últimos 3 meses.</p>';
       else{
-        h+='<table class="u"><tr><th>Mes</th><th>Llamadas</th><th>Minutos</th>'+(u.owner?'<th>Costo Retell</th>':'')+'<th>A cobrar</th></tr>';
+        h+='<table class="u"><tr><th>Mes</th><th>Llamadas</th><th>Minutos</th>'+(u.owner?'<th>Costo Retell</th><th>A cobrar</th>':'<th>Costo</th>')+'</tr>';
         u.months.forEach(function(m){ var p=m.month.split('-'); h+='<tr><td>'+mn[+p[1]-1]+' '+p[0]+'</td><td>'+m.calls+'</td><td>'+m.minutes+'</td>'+(u.owner?'<td>'+money(m.cost)+'</td>':'')+'<td><b>'+money(m.charge)+'</b></td></tr>'; });
         h+='</table>';
         if(u.months.some(function(m){return m.missing;})) h+='<p class="hint" style="margin-top:8px">Algunas llamadas todavía no tienen costo en Retell (se calcula unos minutos después de colgar).</p>';
