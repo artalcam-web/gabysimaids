@@ -2,7 +2,7 @@
 // avisa a Gabby y al dueño. Configurar en Twilio el webhook "A message comes in"
 // (POST) a https://gabbysmaids.com/api/twilio/message
 // Variable secreta opcional (recomendada): TWILIO_AUTH_TOKEN para validar la firma de Twilio.
-import { askAI, notifyWhatsApp, saveChat, splitEscalation, loadHistory } from "../../../lib/assistant.js";
+import { askAI, notifyWhatsApp, notifyEmail, saveChat, splitEscalation, loadHistory } from "../../../lib/assistant.js";
 import { xml, esc, validSignature } from "../../../lib/twilio.js";
 
 
@@ -34,6 +34,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const sp = splitEscalation(reply);
   reply = sp.text;
 
+  const who = from.replace("whatsapp:", "");
+  if (!sp.escalate) {
+    // Correo a Gabby por cada mensaje que llega (sin SMS al equipo, eso queda para cuando hay que atender).
+    waitUntil(notifyEmail(env, `💬 Mensaje nuevo – ${isWA ? "WhatsApp" : "SMS"} ${who}\n\nCliente: ${userText.slice(0, 600)}\n\nIA respondió: ${reply.slice(0, 500)}`));
+  }
   if (sp.escalate) {
     waitUntil(notifyWhatsApp(env, `🔔 Atender cliente – ${isWA ? "WhatsApp" : "SMS"} ${from.replace("whatsapp:", "")}\n\nCliente: ${userText.slice(0, 600)}\n\nIA respondió: ${reply.slice(0, 500)}\n\nVer completo: gabbysmaids.com/admin`));
   }

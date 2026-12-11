@@ -6,7 +6,7 @@
 //     NOTIFY_GABBY_PHONE +12019510175    NOTIFY_GABBY_KEY  apikey de CallMeBot de Gabby
 //     NOTIFY_OWNER_PHONE +5216641846098  NOTIFY_OWNER_KEY  apikey de CallMeBot del dueño
 
-import { askAI, notifyWhatsApp, saveChat, splitEscalation } from "../../lib/assistant.js";
+import { askAI, notifyWhatsApp, notifyEmail, saveChat, splitEscalation } from "../../lib/assistant.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -53,6 +53,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const sp = splitEscalation(reply);
   reply = sp.text;
+  const userTurns = messages.filter((m) => m.role === "user").length;
+  if (!sp.escalate && userTurns === 1) {
+    // Correo a Gabby cuando empieza una conversación nueva en el chat del sitio.
+    waitUntil(notifyEmail(env, `💬 Chat nuevo en el sitio (#${chatId})\n\nCliente: ${lastUser.slice(0, 600)}\n\nIA respondió: ${reply.slice(0, 500)}`));
+  }
   if (sp.escalate) {
     const notice = `🔔 Atender cliente – chat del sitio (#${chatId})\n\nCliente: ${lastUser.slice(0, 600)}\n\nIA respondió: ${reply.slice(0, 500)}\n\nVer completo: gabbysmaids.com/admin`;
     waitUntil(notifyWhatsApp(env, notice));
