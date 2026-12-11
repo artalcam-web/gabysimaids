@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
   if (!env.CHATS) return json({ error: "no_storage" }, 503);
   let b = {};
   try { b = await request.json(); } catch {}
-  if (!safeEqual(String(b.password || ""), env.ADMIN_PASSWORD)) {
+  if (!safeEqual(String(b.password || "").trim(), String(env.ADMIN_PASSWORD).trim())) {
     await new Promise((r) => setTimeout(r, 800));
     return json({ error: "wrong_password" }, 401);
   }

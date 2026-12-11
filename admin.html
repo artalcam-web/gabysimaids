@@ -189,7 +189,7 @@
     });
   }
   function logout(msg){ pw=''; try{sessionStorage.removeItem('gm_admin');}catch(e){} document.getElementById('app').style.display='none'; document.getElementById('login').style.display=''; document.getElementById('err').textContent=msg||''; }
-  document.getElementById('go').addEventListener('click',function(){ pw=document.getElementById('pw').value; document.getElementById('err').textContent=''; load(); });
+  document.getElementById('go').addEventListener('click',function(){ pw=document.getElementById('pw').value.trim(); document.getElementById('err').textContent=''; load(); });
   document.getElementById('pw').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('go').click(); });
   document.getElementById('refresh').addEventListener('click',function(){ voice=null; load(); });
   document.getElementById('logout').addEventListener('click',function(){ logout(''); });
