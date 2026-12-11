@@ -1,4 +1,8 @@
 // Datos para el panel privado. Requiere la variable ADMIN_PASSWORD en Cloudflare.
+// Opcionales: OWNER_PASSWORD (si existe, solo con ella se ve el costo de Retell)
+// y BILLING_MULTIPLIER (cuánto se cobra por cada dólar de Retell; 2 por defecto).
+import { DEFAULT_MASTER, DEFAULT_TEXT_RULES, getPromptConfig, clearPromptCache } from "../../../lib/assistant.js";
+import { getVoicePrompt, stripMaster, pushVoicePrompt, callsSince } from "../../../lib/retell.js";
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 
@@ -14,9 +18,72 @@ export async function onRequestPost({ request, env }) {
   if (!env.CHATS) return json({ error: "no_storage" }, 503);
   let b = {};
   try { b = await request.json(); } catch {}
-  if (!safeEqual(String(b.password || ""), env.ADMIN_PASSWORD)) {
+  const pass = String(b.password || "");
+  const isOwnerPw = !!env.OWNER_PASSWORD && safeEqual(pass, env.OWNER_PASSWORD);
+  if (!isOwnerPw && !safeEqual(pass, env.ADMIN_PASSWORD)) {
     await new Promise((r) => setTimeout(r, 800));
     return json({ error: "wrong_password" }, 401);
+  }
+  const isOwner = isOwnerPw || !env.OWNER_PASSWORD;
+  const voiceOk = !!(env.RETELL_API_KEY && env.RETELL_AGENT_ID);
+
+  if (b.prompt === "get") {
+    const c = await getPromptConfig(env, true);
+    let voice_rules = c.voice_rules, voice_note = "";
+    if (voice_rules == null && voiceOk) {
+      try { voice_rules = stripMaster((await getVoicePrompt(env)).prompt); voice_note = "from_retell"; }
+      catch (e) { voice_note = "retell_error: " + e.message; }
+    }
+    return json({
+      master: c.master || DEFAULT_MASTER,
+      text_rules: c.text_rules ?? DEFAULT_TEXT_RULES,
+      voice_rules: voice_rules || "",
+      voice_note, voice_ok: voiceOk,
+      updated: c.updated || null, retell: c.retell || null,
+    });
+  }
+  if (b.prompt === "save") {
+    const clip = (x) => String(x == null ? "" : x).slice(0, 30000);
+    const c = await getPromptConfig(env, true);
+    const cfg = { ...c, master: clip(b.master).trim(), text_rules: clip(b.text_rules).trim(), voice_rules: clip(b.voice_rules).trim(), updated: new Date().toISOString() };
+    if (!cfg.master) return json({ error: "empty_master" }, 400);
+    let retell = { ok: false, at: cfg.updated, error: "voice_not_configured" };
+    if (voiceOk) {
+      try {
+        if (!(await env.CHATS.get("config:retell_backup"))) {
+          const cur = await getVoicePrompt(env);
+          await env.CHATS.put("config:retell_backup", JSON.stringify({ at: cfg.updated, ...cur }));
+        }
+        await pushVoicePrompt(env, cfg.voice_rules, cfg.master);
+        retell = { ok: true, at: cfg.updated };
+      } catch (e) { retell = { ok: false, at: cfg.updated, error: String(e.message || e).slice(0, 300) }; }
+    }
+    cfg.retell = retell;
+    await env.CHATS.put("config:prompt", JSON.stringify(cfg));
+    clearPromptCache();
+    return json({ ok: true, updated: cfg.updated, retell });
+  }
+  if (b.usage) {
+    if (!voiceOk) return json({ error: "voice_not_configured" });
+    const mult = Number(env.BILLING_MULTIPLIER) > 0 ? Number(env.BILLING_MULTIPLIER) : 2;
+    const now = new Date();
+    const from = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1);
+    let calls;
+    try { calls = await callsSince(env, from); } catch (e) { return json({ error: String(e.message || e) }); }
+    const months = {};
+    for (const c of calls) {
+      const d = new Date(c.start), k = d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+      const m = months[k] || (months[k] = { month: k, calls: 0, seconds: 0, cents: 0, missing: 0 });
+      m.calls++; m.seconds += c.seconds || 0;
+      if (c.cents == null) m.missing++; else m.cents += c.cents;
+    }
+    const list = Object.values(months).sort((a, b) => b.month.localeCompare(a.month)).map((m) => ({
+      month: m.month, calls: m.calls, minutes: Math.round(m.seconds / 6) / 10,
+      charge: Math.round(m.cents * mult) / 100,
+      cost: isOwner ? Math.round(m.cents) / 100 : undefined,
+      missing: m.missing,
+    }));
+    return json({ months: list, multiplier: isOwner ? mult : undefined, owner: isOwner });
   }
   if (b.calls) {
     if (!env.RETELL_API_KEY) return json({ calls: [], error: "voice_not_configured" });

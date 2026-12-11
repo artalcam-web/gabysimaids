@@ -33,6 +33,17 @@
   .msg.assistant{background:#fff;border:1px solid #f1e4e7;border-bottom-left-radius:4px;}
   .msg small{display:block;opacity:.7;font-size:.7rem;margin-top:3px;}
   .wrap{max-width:760px;margin:0 auto;}
+  .tabs{flex-wrap:wrap;} .tabs button{min-width:30%;}
+  .pf{padding:0 16px 30px;}
+  .pf label{display:block;font-weight:700;margin:16px 0 4px;}
+  .pf .hint{font-size:.82rem;color:var(--gray);margin-bottom:6px;line-height:1.4;}
+  .pf textarea{width:100%;min-height:160px;padding:10px;border:1px solid #e6d6da;border-radius:10px;font:13px/1.45 ui-monospace,Menlo,monospace;resize:vertical;background:#fff;}
+  .pf textarea#p-master{min-height:380px;}
+  .note{border-radius:10px;padding:10px 12px;font-size:.88rem;margin:10px 0;line-height:1.4;}
+  .note.ok{background:#e8f5e9;color:#1b5e20;} .note.bad{background:#ffebee;color:#b71c1c;} .note.info{background:#fff8e1;color:#7a5b00;}
+  table.u{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:.92rem;}
+  table.u th,table.u td{padding:10px;border-bottom:1px solid #f1e4e7;text-align:right;} table.u th:first-child,table.u td:first-child{text-align:left;}
+  table.u th{background:var(--pink-light);color:var(--pink-dark);}
 </style>
 </head>
 <body>
@@ -45,7 +56,7 @@
 <div id="app" style="display:none;">
   <header><h1>Conversaciones</h1><div><button id="refresh">Actualizar</button> <button id="logout">Salir</button></div></header>
   <div class="wrap">
-    <div class="tabs"><button id="t-chats" class="sel">Chats</button><button id="t-voice">Llamadas</button><button id="t-calls">Pedir llamada</button></div>
+    <div class="tabs"><button id="t-chats" class="sel">Chats</button><button id="t-voice">Llamadas</button><button id="t-calls">Pedir llamada</button><button id="t-prompt">Prompt</button><button id="t-usage">Consumo</button></div>
     <div id="view"></div>
   </div>
 </div>
@@ -70,7 +81,11 @@
     document.getElementById('t-chats').classList.toggle('sel',tab==='chats');
     document.getElementById('t-calls').classList.toggle('sel',tab==='calls');
     document.getElementById('t-voice').classList.toggle('sel',tab==='voice');
+    document.getElementById('t-prompt').classList.toggle('sel',tab==='prompt');
+    document.getElementById('t-usage').classList.toggle('sel',tab==='usage');
     if(tab==='voice'){ renderVoice(); return; }
+    if(tab==='prompt'){ renderPrompt(); return; }
+    if(tab==='usage'){ renderUsage(); return; }
     var html='<div class="list">';
     if(tab==='chats'){
       if(!data.chats.length) html+='<p class="empty">Todavía no hay conversaciones.</p>';
@@ -111,6 +126,57 @@
       });
       view.innerHTML=h+'</div>'; view.querySelector('.back').addEventListener('click',renderVoice); window.scrollTo(0,0);
   })(); }
+  function retellNote(rt){
+    if(!rt) return '';
+    return rt.ok ? '<div class="note ok">Llamadas (Retell) actualizadas el '+fmt(rt.at)+'.</div>'
+                 : '<div class="note bad">⚠️ No se pudo actualizar el agente de llamadas en Retell ('+esc(rt.error||'error')+'). Las llamadas siguen con el prompt anterior. Los textos sí se actualizaron.</div>';
+  }
+  function renderPrompt(){
+    view.innerHTML='<p class="empty">Cargando prompt…</p>';
+    api({prompt:'get'}).then(function(r){
+      if(tab!=='prompt') return; var p=r.j;
+      var h='<div class="pf">';
+      h+='<div class="note info">El <b>prompt maestro</b> lo usan el chat del sitio, los SMS, WhatsApp y las llamadas. Al guardar se actualizan los cuatro.'+(p.updated?' Última vez: '+fmt(p.updated)+'.':'')+'</div>';
+      h+=retellNote(p.retell);
+      if(p.voice_note==='from_retell') h+='<div class="note info">Las reglas de llamadas se trajeron de Retell tal como están ahora. Si ahí también vienen precios, zona u horarios, quítalos de ese cuadro: ya van en el prompt maestro.</div>';
+      else if(p.voice_note) h+='<div class="note bad">No se pudo leer el prompt de Retell ('+esc(p.voice_note)+').</div>';
+      h+='<label for="p-master">Prompt maestro (información del negocio)</label><div class="hint">Precios, zona, horarios, servicios, proceso para agendar y cómo vender.</div><textarea id="p-master"></textarea>';
+      h+='<label for="p-text">Reglas para textos (chat, SMS, WhatsApp)</label><div class="hint">Cómo escribir: idioma, largo de los mensajes, qué no decir.</div><textarea id="p-text"></textarea>';
+      h+='<label for="p-voice">Reglas para llamadas (Retell)</label><div class="hint">'+(p.voice_ok?'Cómo hablar por teléfono: nombre de la asistente, saludo, transferencias, frases cortas.':'Este sitio no tiene Retell configurado.')+'</div><textarea id="p-voice"></textarea>';
+      h+='<p class="err" id="p-err"></p><button class="btn" id="p-save">Guardar y actualizar todo</button></div>';
+      view.innerHTML=h;
+      document.getElementById('p-master').value=p.master||'';
+      document.getElementById('p-text').value=p.text_rules||'';
+      document.getElementById('p-voice').value=p.voice_rules||'';
+      document.getElementById('p-save').addEventListener('click',function(){
+        var btn=this; btn.disabled=true; btn.textContent='Guardando…';
+        api({prompt:'save',master:document.getElementById('p-master').value,text_rules:document.getElementById('p-text').value,voice_rules:document.getElementById('p-voice').value}).then(function(r){
+          btn.disabled=false; btn.textContent='Guardar y actualizar todo';
+          if(!r.j.ok){ document.getElementById('p-err').textContent=r.j.error==='empty_master'?'El prompt maestro no puede quedar vacío.':'No se pudo guardar.'; return; }
+          var old=view.querySelector('.note.ok,.note.bad'); var div=document.createElement('div'); div.innerHTML='<div class="note ok">Guardado. Chat, SMS y WhatsApp ya usan el prompt nuevo.</div>'+retellNote(r.j.retell);
+          view.querySelector('.pf').insertBefore(div,view.querySelector('.pf').firstChild); window.scrollTo(0,0);
+        });
+      });
+    });
+  }
+  function money(n){ return '$'+(n||0).toFixed(2); }
+  function renderUsage(){
+    view.innerHTML='<p class="empty">Sumando minutos…</p>';
+    api({usage:true}).then(function(r){
+      if(tab!=='usage') return; var u=r.j;
+      if(u.error){ view.innerHTML='<p class="empty">No se pudo calcular el consumo ('+esc(u.error)+').</p>'; return; }
+      var mn=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+      var h='<div class="pf"><label>Minutos de llamadas por mes</label><div class="hint">Llamadas atendidas por la asistente de voz (teléfono y botón del sitio).'+(u.owner?' Se cobra '+u.multiplier+' × lo que cobra Retell.':'')+'</div>';
+      if(!u.months.length) h+='<p class="empty">Todavía no hay llamadas en los últimos 3 meses.</p>';
+      else{
+        h+='<table class="u"><tr><th>Mes</th><th>Llamadas</th><th>Minutos</th>'+(u.owner?'<th>Costo Retell</th>':'')+'<th>A cobrar</th></tr>';
+        u.months.forEach(function(m){ var p=m.month.split('-'); h+='<tr><td>'+mn[+p[1]-1]+' '+p[0]+'</td><td>'+m.calls+'</td><td>'+m.minutes+'</td>'+(u.owner?'<td>'+money(m.cost)+'</td>':'')+'<td><b>'+money(m.charge)+'</b></td></tr>'; });
+        h+='</table>';
+        if(u.months.some(function(m){return m.missing;})) h+='<p class="hint" style="margin-top:8px">Algunas llamadas todavía no tienen costo en Retell (se calcula unos minutos después de colgar).</p>';
+      }
+      view.innerHTML=h+'</div>';
+    });
+  }
   function openChat(id){
     view.innerHTML='<p class="empty">Cargando…</p>';
     api({chatId:id}).then(function(r){
@@ -130,6 +196,8 @@
   document.getElementById('t-chats').addEventListener('click',function(){ tab='chats'; render(); });
   document.getElementById('t-calls').addEventListener('click',function(){ tab='calls'; render(); });
   document.getElementById('t-voice').addEventListener('click',function(){ tab='voice'; render(); });
+  document.getElementById('t-prompt').addEventListener('click',function(){ tab='prompt'; render(); });
+  document.getElementById('t-usage').addEventListener('click',function(){ tab='usage'; render(); });
   if(pw) load();
 })();
 </script>
