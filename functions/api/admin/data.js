@@ -1,6 +1,6 @@
 // Datos para el panel privado. Requiere la variable ADMIN_PASSWORD en Cloudflare.
-// Opcionales: OWNER_PASSWORD (solo con ella se ve el costo de Retell; con ADMIN_PASSWORD solo el precio al cliente)
-// y BILLING_MULTIPLIER (cuánto se cobra por cada dólar de Retell; 2 por defecto).
+// Opcional: BILLING_MULTIPLIER (cuánto se cobra por cada dólar de Retell; 2 por defecto).
+// El admin solo muestra el precio de reventa; el costo real se ve en Retell.
 import { DEFAULT_MASTER, DEFAULT_TEXT_RULES, getPromptConfig, clearPromptCache } from "../../../lib/assistant.js";
 import { getVoicePrompt, stripMaster, pushVoicePrompt, callsSince } from "../../../lib/retell.js";
 const json = (d, s = 200) =>
@@ -18,13 +18,10 @@ export async function onRequestPost({ request, env }) {
   if (!env.CHATS) return json({ error: "no_storage" }, 503);
   let b = {};
   try { b = await request.json(); } catch {}
-  const pass = String(b.password || "");
-  const isOwnerPw = !!env.OWNER_PASSWORD && safeEqual(pass, env.OWNER_PASSWORD);
-  if (!isOwnerPw && !safeEqual(pass, env.ADMIN_PASSWORD)) {
+  if (!safeEqual(String(b.password || ""), env.ADMIN_PASSWORD)) {
     await new Promise((r) => setTimeout(r, 800));
     return json({ error: "wrong_password" }, 401);
   }
-  const isOwner = isOwnerPw; // sin OWNER_PASSWORD nadie ve el costo de Retell
   const voiceOk = !!(env.RETELL_API_KEY && env.RETELL_AGENT_ID);
 
   if (b.prompt === "get") {
@@ -80,10 +77,9 @@ export async function onRequestPost({ request, env }) {
     const list = Object.values(months).sort((a, b) => b.month.localeCompare(a.month)).map((m) => ({
       month: m.month, calls: m.calls, minutes: Math.round(m.seconds / 6) / 10,
       charge: Math.round(m.cents * mult) / 100,
-      cost: isOwner ? Math.round(m.cents) / 100 : undefined,
       missing: m.missing,
     }));
-    return json({ months: list, multiplier: isOwner ? mult : undefined, owner: isOwner });
+    return json({ months: list });
   }
   if (b.calls) {
     if (!env.RETELL_API_KEY) return json({ calls: [], error: "voice_not_configured" });
