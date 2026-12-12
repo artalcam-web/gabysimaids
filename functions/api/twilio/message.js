@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     reply = env.AI ? await askAI(env, messages, style) : "";
   } catch { reply = ""; }
   if (!reply) reply = "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / ¡Gracias por escribir! Te contestamos muy pronto.";
-  const sp = splitEscalation(reply, env, chatId, askedForCard(messages.filter((m) => m.role === "user").map((m) => m.content)));
+  const sp = splitEscalation(reply, env, chatId, askedForCard([messages[messages.length - 1].content]) ? "force" : askedForCard(messages.filter((m) => m.role === "user").map((m) => m.content)));
   reply = sp.text;
 
   const who = from.replace("whatsapp:", "");
