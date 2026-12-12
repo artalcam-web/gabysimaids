@@ -39,7 +39,7 @@ async function status(env) {
   const llmId = a.response_engine && a.response_engine.llm_id;
   const l = await (await fetch(API + "/get-retell-llm/" + llmId, { headers: hdr(env) })).json();
   return {
-    agent_webhook_url: a.webhook_url || null,
+    agent_webhook_url: a.webhook_url || null, webhook_events: a.webhook_events || null,
     llm_id: llmId,
     tools: (l.general_tools || []).map((t) => ({ name: t.name, type: t.type, url: t.url })),
     prompt_has_link_rule: (l.general_prompt || "").includes("send_booking_link"),
@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env }) {
   await pushVoicePrompt(env, rules, cfg.master || DEFAULT_MASTER);
   if (cfg.voice_rules != null && env.CHATS) await env.CHATS.put("config:prompt", JSON.stringify({ ...cfg, voice_rules: rules }));
   // 3) Webhook de fin de llamada.
-  const r3 = await fetch(API + "/update-agent/" + env.RETELL_AGENT_ID, { method: "PATCH", headers: hdr(env), body: JSON.stringify({ webhook_url: origin + "/api/voice/events" }) });
+  const r3 = await fetch(API + "/update-agent/" + env.RETELL_AGENT_ID, { method: "PATCH", headers: hdr(env), body: JSON.stringify({ webhook_url: origin + "/api/voice/events", webhook_events: ["call_started", "call_ended", "call_analyzed"] }) });
   if (!r3.ok) return json({ step: "webhook", error: (await r3.text()).slice(0, 400) }, 500);
   try { await fetch(API + "/publish-agent/" + env.RETELL_AGENT_ID, { method: "POST", headers: hdr(env) }); } catch {}
   return json({ before, after: await status(env) });

@@ -21,9 +21,29 @@ function wantsToBook(c) {
 export async function onRequestPost({ request, env, waitUntil }) {
   let body;
   try { body = await request.json(); } catch { return ok(); }
-  if (body.event !== "call_analyzed") return ok();
   const id = body.call && body.call.call_id;
   if (!id || !env.RETELL_API_KEY || !env.CHATS) return ok();
+
+  // Llamada que empieza: avisar al equipo por SMS para que pueda seguirla en vivo
+  // y mandarle instrucciones escritas a Andrea contestando el mensaje.
+  if (body.event === "call_started") {
+    if (await env.CHATS.get("callstarted:" + id)) return ok();
+    waitUntil((async () => {
+      const c = await getCall(env, id);
+      if (!c || c.agent_id !== env.RETELL_AGENT_ID) return;
+      await env.CHATS.put("callstarted:" + id, "1", { expirationTtl: 86400 });
+      await env.CHATS.put("livecall", JSON.stringify({ id, from: c.from_number || "", at: Date.now() }), { expirationTtl: 3600 });
+      const team = (env.NOTIFY_SMS || "+526646423088,+12019510175").split(",").map((x) => x.trim()).filter(Boolean);
+      const msg = `📞 Andrea está atendiendo una llamada de ${c.from_number || "número oculto"}.\nEscúchala en vivo: dashboard.retellai.com → Live Monitoring.\nPara darle una instrucción a Andrea (el cliente no la oye), contesta este mensaje empezando con ANDREA, por ejemplo: ANDREA ofrécele 10% de descuento.`;
+      await Promise.all(team.filter((t) => t !== c.from_number).map((t) => sendSMS(env, t, msg)));
+    })());
+    return ok();
+  }
+  if (body.event === "call_ended") {
+    try { const lc = await env.CHATS.get("livecall", "json"); if (lc && lc.id === id) await env.CHATS.delete("livecall"); } catch {}
+    return ok();
+  }
+  if (body.event !== "call_analyzed") return ok();
   if (await env.CHATS.get("callnotified:" + id)) return ok();
 
   waitUntil((async () => {

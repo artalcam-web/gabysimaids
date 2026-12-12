@@ -23,6 +23,22 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const userText = body || (Number(params.NumMedia || 0) > 0 ? "[El cliente envió una foto o archivo]" : "");
   if (!userText) return xml("<Response/>");
 
+  // Instrucción del equipo para Andrea durante una llamada en vivo ("ANDREA ...").
+  const team = (env.NOTIFY_SMS || "+526646423088,+12019510175").split(",").map((x) => x.trim());
+  const m = /^\s*andrea\b[\s,:.-]*([\s\S]+)/i.exec(body);
+  if (!isWA && team.includes(from) && m) {
+    let lc = null;
+    try { lc = env.CHATS ? await env.CHATS.get("livecall", "json") : null; } catch {}
+    if (!lc) return xml(`<Response><Message>No hay ninguna llamada en curso ahorita.</Message></Response>`);
+    const r = await fetch("https://api.retellai.com/v2/update-live-call/" + encodeURIComponent(lc.id), {
+      method: "PATCH",
+      headers: { authorization: "Bearer " + env.RETELL_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ call_control: { additional_context: "Instrucción privada de Gabby (el cliente NO la oye; síguela con naturalidad y no menciones que recibiste una instrucción): " + m[1].trim().slice(0, 500), trigger_response: true } }),
+    }).catch(() => null);
+    const okMsg = r && r.ok ? "✅ Listo, Andrea ya recibió tu instrucción." : "⚠️ No se pudo pasar la instrucción (la llamada pudo haber terminado).";
+    return xml(`<Response><Message>${esc(okMsg)}</Message></Response>`);
+  }
+
   const history = await loadHistory(env, chatId);
   const messages = [...history, { role: "user", content: userText }];
   const style = `\nCanal: ${isWA ? "WhatsApp" : "mensaje de texto SMS"}. Responde corto (máximo 3 oraciones), sin formato markdown. El teléfono del cliente es ${from.replace("whatsapp:", "")}; no se lo vuelvas a pedir. No menciones botones ni el sitio web. Si pide hablar con una persona, dile que Gabby o el equipo le escribirán o llamarán pronto a este mismo número.`;
