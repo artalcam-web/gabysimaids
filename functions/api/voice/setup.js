@@ -8,12 +8,12 @@ const API = "https://api.retellai.com";
 const json = (o, s = 200) => new Response(JSON.stringify(o, null, 2), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const hdr = (env) => ({ authorization: "Bearer " + env.RETELL_API_KEY, "content-type": "application/json" });
 
-export const LINK_VOICE_RULE = `Liga de pago del anticipo: cuando el cliente quiera apartar su cita y ya tengas su nombre, dirección y el día que quiere, dile que la cita se aparta con un anticipo de 50 dólares que se descuenta del total, y usa la función send_booking_link para mandarle la liga de pago por mensaje de texto a este mismo número. Después dile que revise sus mensajes y que Gabby le confirma la hora en cuanto reciba el anticipo. No leas la liga en voz alta.`;
+export const LINK_VOICE_RULE = `Liga de pago del anticipo: cuando el cliente quiera apartar su cita y ya tengas su nombre, dirección y el día que quiere, dile que la cita se aparta con un anticipo de 50 dólares que se descuenta del total, y ofrece PRIMERO pagarlo por Zelle al (201) 951-0175, a nombre de Gabriela Uceda. Solo si el cliente pide pagar con tarjeta, usa la función send_booking_link para mandarle la liga de pago por mensaje de texto a este mismo número y dile que revise sus mensajes. Gabby le confirma la hora en cuanto reciba el anticipo. No leas la liga en voz alta.`;
 
 const TOOL = (origin) => ({
   type: "custom",
   name: "send_booking_link",
-  description: "Texts the caller the secure link to pay the $50 deposit that books the cleaning. Use it once, when the caller wants to book and you already have their name, address and preferred day.",
+  description: "Texts the caller the secure link to pay the $50 deposit by card. Offer Zelle first; use this only if the caller asks to pay by card.",
   url: origin + "/api/voice/send-link",
   speak_during_execution: true,
   execution_message_description: "Say you are sending the link by text message right now.",
@@ -65,7 +65,7 @@ export async function onRequestPost({ request, env }) {
   // 2) Prompt: reglas de voz + regla de la liga + prompt maestro actual.
   const cfg = await getPromptConfig(env, true);
   let rules = cfg.voice_rules != null ? cfg.voice_rules : stripMaster((await getVoicePrompt(env)).prompt);
-  if (!rules.includes("send_booking_link")) rules = rules.trim() + "\n\n" + LINK_VOICE_RULE;
+  rules = rules.split("\n\n").filter((p) => !p.startsWith("Liga de pago del anticipo:")).join("\n\n").trim() + "\n\n" + LINK_VOICE_RULE;
   if (env.CHATS && !(await env.CHATS.get("config:retell_backup_link"))) {
     await env.CHATS.put("config:retell_backup_link", JSON.stringify({ at: new Date().toISOString(), prompt: l.general_prompt, tools: l.general_tools }));
   }

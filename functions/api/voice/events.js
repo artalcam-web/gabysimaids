@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const secs = Math.round((c.duration_ms || ((c.end_timestamp || 0) - (c.start_timestamp || 0))) / 1000);
     const summary = (c.call_analysis && c.call_analysis.call_summary) || "";
     let linkNote = (await env.CHATS.get("linksent:" + id)) ? "Se le mandó la liga de anticipo por SMS durante la llamada." : "";
-    if (!linkNote && /^\+\d{10,15}$/.test(from) && secs >= 20 && wantsToBook(c)) {
+    if (false && !linkNote) { // Ya no se manda sola al colgar: primero se ofrece Zelle y la liga solo si piden tarjeta.
       const en = /\b(the|and|cleaning|please|thank)\b/i.test(c.transcript || "") && !/\b(limpieza|gracias|por favor)\b/i.test(c.transcript || "");
       const link = depositLink(env, "call" + from.replace(/\D/g, ""));
       const msg = en
