@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     reply = env.AI ? await askAI(env, messages, style) : "";
   } catch { reply = ""; }
   if (!reply) reply = "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / ¡Gracias por escribir! Te contestamos muy pronto.";
-  const sp = splitEscalation(reply);
+  const sp = splitEscalation(reply, env, chatId);
   reply = sp.text;
 
   const who = from.replace("whatsapp:", "");

@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       "Perdón, tuve un problema. Deja tu número con el botón azul y te llamamos. / Sorry, something went wrong — leave your number with the blue button and we'll call you.";
   }
 
-  const sp = splitEscalation(reply);
+  const sp = splitEscalation(reply, env, "web" + String(chatId).replace(/[^A-Za-z0-9]/g, "").slice(0, 40));
   reply = sp.text;
   const userTurns = messages.filter((m) => m.role === "user").length;
   if (!sp.escalate && userTurns === 1) {
