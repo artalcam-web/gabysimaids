@@ -2,7 +2,7 @@
 // avisa a Gabby y al dueño. Configurar en Twilio el webhook "A message comes in"
 // (POST) a https://gabbysmaids.com/api/twilio/message
 // Variable secreta opcional (recomendada): TWILIO_AUTH_TOKEN para validar la firma de Twilio.
-import { askAI, notifyWhatsApp, notifyEmail, saveChat, splitEscalation, loadHistory } from "../../../lib/assistant.js";
+import { askAI, askedForCard, notifyWhatsApp, notifyEmail, saveChat, splitEscalation, loadHistory } from "../../../lib/assistant.js";
 import { xml, esc, validSignature } from "../../../lib/twilio.js";
 
 
@@ -31,7 +31,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     reply = env.AI ? await askAI(env, messages, style) : "";
   } catch { reply = ""; }
   if (!reply) reply = "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / ¡Gracias por escribir! Te contestamos muy pronto.";
-  const sp = splitEscalation(reply, env, chatId);
+  const sp = splitEscalation(reply, env, chatId, askedForCard(messages.filter((m) => m.role === "user").map((m) => m.content)));
   reply = sp.text;
 
   const who = from.replace("whatsapp:", "");

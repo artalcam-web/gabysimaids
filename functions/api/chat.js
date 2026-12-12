@@ -6,7 +6,7 @@
 //     NOTIFY_GABBY_PHONE +12019510175    NOTIFY_GABBY_KEY  apikey de CallMeBot de Gabby
 //     NOTIFY_OWNER_PHONE +5216641846098  NOTIFY_OWNER_KEY  apikey de CallMeBot del dueño
 
-import { askAI, notifyWhatsApp, notifyEmail, saveChat, splitEscalation } from "../../lib/assistant.js";
+import { askAI, askedForCard, notifyWhatsApp, notifyEmail, saveChat, splitEscalation } from "../../lib/assistant.js";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -51,7 +51,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       "Perdón, tuve un problema. Deja tu número con el botón azul y te llamamos. / Sorry, something went wrong — leave your number with the blue button and we'll call you.";
   }
 
-  const sp = splitEscalation(reply, env, "web" + String(chatId).replace(/[^A-Za-z0-9]/g, "").slice(0, 40));
+  const sp = splitEscalation(reply, env, "web" + String(chatId).replace(/[^A-Za-z0-9]/g, "").slice(0, 40), askedForCard(messages.filter((m) => m.role === "user").map((m) => m.content)));
   reply = sp.text;
   const userTurns = messages.filter((m) => m.role === "user").length;
   if (!sp.escalate && userTurns === 1) {
