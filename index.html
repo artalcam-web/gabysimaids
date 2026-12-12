@@ -147,9 +147,12 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
   if(c.ga4Id){var g=document.createElement('script');g.async=1;g.src='https://www.googletagmanager.com/gtag/js?id='+c.ga4Id;document.head.appendChild(g);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',c.ga4Id);}
   document.addEventListener('click',function(e){
     var a=e.target.closest('[data-track]'); if(!a) return; var k=a.getAttribute('data-track'); var now=Date.now(); if(window._gmLast&&_gmLast.k===k&&now-_gmLast.t<1500) return; window._gmLast={k:k,t:now};
-    var meta={call:['Contact',{method:'phone'}],sms:['Contact',{method:'sms'}]}[k];
-    if(window.fbq&&meta) fbq('track',meta[0],meta[1]);
-    if(window.gtag&&meta) gtag('event','contact',{method:meta[1].method});
+    var names={call:'Call',sms:'Text'}; if(!names[k]) return;
+    var sec=a.closest('section[id],header,nav,footer,.dock,[data-loc]'); var loc=a.getAttribute('data-loc')||(sec&&(sec.getAttribute('data-loc')||sec.id||(sec.classList.contains('dock')?'dock':sec.tagName.toLowerCase())))||'page';
+    var label=names[k]+' - '+loc;
+    var meta=['Contact',{method:k==='call'?'phone':'sms',content_name:label,content_category:names[k],button_location:loc}];
+    if(window.fbq) fbq('track',meta[0],meta[1]);
+    if(window.gtag) gtag('event','contact',{method:meta[1].method,button:label});
   },true);
 })(window.GM_TRACK);
 </script>
@@ -165,7 +168,7 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
 <header><div class="band"><div class="wrap nav">
   <a class="logo" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/></svg>Gabby's Maids</a>
   <nav class="navlinks"><a href="#pricing">Pricing</a><a href="#services">Services</a><a href="#areas">Areas</a><a href="#faq">FAQ</a></nav>
-  <a class="btn call navcall" href="tel:+15512840449" data-track="call"><svg><use href="#i-phone"/></svg><span>(551) 284-0449</span></a>
+  <a class="btn call navcall" href="tel:+15512840449" data-track="call" data-loc="header"><svg><use href="#i-phone"/></svg><span>(551) 284-0449</span></a>
 </div></div></header>
 
 <main id="top">
@@ -175,8 +178,8 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
     <h1>A spotless home for $99 an hour.</h1>
     <p class="lead">Gabby cleans your house or apartment with her own supplies. You pick the hours. Call now and get a date this week.</p>
     <div class="ctas">
-      <a class="btn call" href="tel:+15512840449" data-track="call"><svg><use href="#i-phone"/></svg>Call (551) 284-0449</a>
-      <a class="btn ghost" href="sms:+15512840449?&amp;body=Hi%20Gabby%2C%20I%27d%20like%20a%20cleaning%20quote." data-track="sms"><svg><use href="#i-text"/></svg>Text us</a>
+      <a class="btn call" href="tel:+15512840449" data-track="call" data-loc="hero"><svg><use href="#i-phone"/></svg>Call (551) 284-0449</a>
+      <a class="btn ghost" href="sms:+15512840449?&amp;body=Hi%20Gabby%2C%20I%27d%20like%20a%20cleaning%20quote." data-track="sms" data-loc="hero"><svg><use href="#i-text"/></svg>Text us</a>
     </div>
     <p class="small">Mon–Fri 8am–5pm, Sat 8am–12pm. Can't talk now? <a href="#callback">We'll call you back.</a></p>
   </div>
@@ -204,7 +207,7 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
     <p class="hours" id="r-hours">About 2 hours</p>
     <div class="bar" id="r-bar"></div>
     <p class="small" id="r-note">$99/hour December special. Fridge, oven and other extras are added below.</p>
-    <a class="btn call" href="tel:+15512840449" data-track="call"><svg><use href="#i-phone"/></svg>Call to book this cleaning</a>
+    <a class="btn call" href="tel:+15512840449" data-track="call" data-loc="pricing"><svg><use href="#i-phone"/></svg>Call to book this cleaning</a>
   </div>
 </div></section>
 
@@ -275,7 +278,7 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
     <h2>A service with a name and a face</h2>
     <p class="lead">Gabby's Maids is run by Gabby herself. She knows every client, shows up when she says she will, and treats your home like her own.</p>
     <div class="areas"><span>Union City</span><span>West New York</span><span>Guttenberg</span><span>Weehawken</span><span>North Bergen</span><span>Hoboken</span><span>Secaucus</span><span>Jersey City</span></div>
-    <div class="ctas"><a class="btn call" href="tel:+15512840449" data-track="call"><svg><use href="#i-phone"/></svg>Call Gabby</a></div>
+    <div class="ctas"><a class="btn call" href="tel:+15512840449" data-track="call" data-loc="about"><svg><use href="#i-phone"/></svg>Call Gabby</a></div>
   </div>
 </div></section>
 
@@ -292,19 +295,19 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
 <section class="band final"><div class="wrap">
   <h2>Ready for a clean home?</h2>
   <p class="lead">Call now and book your December cleaning at $99/hour.</p>
-  <a class="bignum" href="tel:+15512840449" data-track="call">(551) 284-0449</a>
-  <div class="ctas"><a class="btn call" href="tel:+15512840449" data-track="call"><svg><use href="#i-phone"/></svg>Call now</a><a class="btn ghost" href="sms:+15512840449?&amp;body=Hi%20Gabby%2C%20I%27d%20like%20a%20cleaning%20quote." data-track="sms"><svg><use href="#i-text"/></svg>Text us</a></div>
+  <a class="bignum" href="tel:+15512840449" data-track="call" data-loc="final">(551) 284-0449</a>
+  <div class="ctas"><a class="btn call" href="tel:+15512840449" data-track="call" data-loc="final"><svg><use href="#i-phone"/></svg>Call now</a><a class="btn ghost" href="sms:+15512840449?&amp;body=Hi%20Gabby%2C%20I%27d%20like%20a%20cleaning%20quote." data-track="sms" data-loc="final"><svg><use href="#i-text"/></svg>Text us</a></div>
 </div></section>
 </main>
 
 <footer class="band" style="padding-block:24px"><div class="wrap">
-  <span><b>Gabby's Maids</b> · Professional home cleaning · Union City, NJ · <a href="tel:+15512840449" data-track="call">(551) 284-0449</a></span>
+  <span><b>Gabby's Maids</b> · Professional home cleaning · Union City, NJ · <a href="tel:+15512840449" data-track="call" data-loc="footer">(551) 284-0449</a></span>
   <span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms &amp; SMS</a> · © Gabby's Maids</span>
 </div></footer>
 
 <div class="dock">
-  <a class="btn call" href="tel:+15512840449" data-track="call"><svg><use href="#i-phone"/></svg>Call now</a>
-  <a class="btn ghost" href="sms:+15512840449?&amp;body=Hi%20Gabby%2C%20I%27d%20like%20a%20cleaning%20quote." data-track="sms"><svg><use href="#i-text"/></svg>Text</a>
+  <a class="btn call" href="tel:+15512840449" data-track="call" data-loc="dock"><svg><use href="#i-phone"/></svg>Call now</a>
+  <a class="btn ghost" href="sms:+15512840449?&amp;body=Hi%20Gabby%2C%20I%27d%20like%20a%20cleaning%20quote." data-track="sms" data-loc="dock"><svg><use href="#i-text"/></svg>Text</a>
 </div>
 
 <script>
@@ -342,7 +345,7 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
       .then(r=>r.json())
       .then(d=>{
         if(d&&d.ok){sent=true;msg.textContent="Got it! Gabby will call you soon.";
-          if(window.fbq){fbq('track','Contact',{method:'callback'});fbq('track','Lead',{method:'callback'});}
+          if(window.fbq){fbq('track','Contact',{method:'callback',content_name:'Callback form',content_category:'Form'});fbq('track','Lead',{method:'callback'});}
           if(window.gtag) gtag('event','generate_lead',{method:'callback'});}
         else{send.disabled=false;msg.textContent='Could not send. Please call (551) 284-0449.';}
       })
