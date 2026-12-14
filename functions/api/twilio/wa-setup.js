@@ -57,6 +57,7 @@ export async function onRequestPost({ request, env }) {
     return json(await tw(env, "POST", "https://messaging.twilio.com/v2/Channels/Senders/" + sid, rest));
   }
   if (b.translate) return json({ out: await translate(env, b.translate.text, b.translate.target), detected: detectLang(b.translate.text) });
+  if (b.delete) return json(await tw(env, "DELETE", "https://messaging.twilio.com/v2/Channels/Senders/" + b.delete));
   if (b.get) return json(await tw(env, "GET", "https://messaging.twilio.com/v2/Channels/Senders/" + b.get));
   return json({ error: "bad_request" }, 400);
 }
