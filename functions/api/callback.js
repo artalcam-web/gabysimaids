@@ -1,5 +1,6 @@
 // "Te llamamos": el cliente deja su número y avisamos al equipo (SMS por Twilio).
 import { notifyWhatsApp } from "../../lib/assistant.js";
+import { nextSlot, saveCallback, statusLabel } from "../../lib/callback.js";
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 
@@ -12,8 +13,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const when = { asap: "lo antes posible", morning: "mañana", afternoon: "tarde", evening: "noche" }[b.when] || "lo antes posible";
   if (!name || (phone.match(/\d/g) || []).length < 10) return json({ ok: false }, 400);
 
-  const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}\nAcepta SMS: ${b.sms ? "sí" : "no"}`;
-  waitUntil(notifyWhatsApp(env, text));
   if (b.sms && env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN) {
     const to = "+1" + phone.replace(/\D/g, "").slice(-10);
     const body = lang === "es"
@@ -25,12 +24,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
       body: new URLSearchParams({ To: to, From: env.TWILIO_FROM || "+15512840449", Body: body }),
     }).catch(() => {}));
   }
-  if (env.CHATS) {
-    const now = new Date().toISOString();
-    waitUntil(env.CHATS.put("callback:" + now, JSON.stringify({ at: now, lang, name, phone, when, sms_consent: !!b.sms, consent_text_version: "2026-12-09" }), {
-      metadata: { at: now, lang, name, phone, when },
-    }));
-  }
+  // Se guarda para el panel y queda programada la llamada de Andrea (ver lib/callback.js).
+  const now = new Date();
+  const rec = { at: now.toISOString(), lang, name, phone, when, sms_consent: !!b.sms, consent_text_version: "2026-12-09",
+    status: "pending", due: nextSlot(when, now).toISOString(), attempts: 0 };
+  const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}\nAcepta SMS: ${b.sms ? "sí" : "no"}\n${statusLabel(rec)}`;
+  waitUntil(notifyWhatsApp(env, text));
+  if (env.CHATS) waitUntil(saveCallback(env, "callback:" + rec.at, rec));
   return json({ ok: true });
 }
 

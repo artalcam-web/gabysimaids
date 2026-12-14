@@ -1,0 +1,8 @@
+name = "gabbys-cron"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+crons = ["*/5 * * * *"]
+# Secreto: wrangler secret put CRON_TOKEN (igual al CRON_TOKEN del proyecto de Pages gabbys-maids)

@@ -25,6 +25,7 @@ export async function onRequestPost({ request, env }) {
           to_number: p.To || undefined,
           direction: "inbound",
           metadata: { twilio_call_sid: callSid },
+          retell_llm_dynamic_variables: { call_type: "inbound" },
         }),
       });
       if (!r.ok) return xml(sorry);

@@ -12,7 +12,7 @@ export async function onRequestPost({ request, env }) {
     headers: { "content-type": "application/json", authorization: "Bearer " + env.RETELL_API_KEY },
     body: JSON.stringify({
       agent_id: env.RETELL_AGENT_ID,
-      retell_llm_dynamic_variables: { preferred_language: lang === "es" ? "Spanish" : "English" },
+      retell_llm_dynamic_variables: { preferred_language: lang === "es" ? "Spanish" : "English", call_type: "inbound" },
     }),
   });
   const text = await r.text();

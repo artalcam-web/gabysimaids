@@ -102,7 +102,7 @@
     } else {
       if(!data.callbacks.length) html+='<p class="empty">Nadie ha pedido llamada todavía.</p>';
       data.callbacks.forEach(function(c){
-        html+='<div class="item"><div class="top"><span>'+fmt(c.at)+'<span class="tag">'+(c.lang==='es'?'ES':'EN')+'</span></span><span>'+esc(c.when||'')+'</span></div><div class="prev"><b>'+esc(c.name)+'</b> — <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a></div></div>';
+        html+='<div class="item"><div class="top"><span>'+fmt(c.at)+'<span class="tag">'+(c.lang==='es'?'ES':'EN')+'</span></span><span>'+esc(c.when||'')+'</span></div><div class="prev"><b>'+esc(c.name)+'</b> — <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a></div>'+(c.call_status?'<div class="prev">🤖 '+esc(c.call_status)+'</div>':'')+'</div>';
       });
     }
     view.innerHTML=html+'</div>';
