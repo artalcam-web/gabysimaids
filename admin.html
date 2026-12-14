@@ -32,6 +32,13 @@
   .msg.user{background:var(--pink);color:#fff;margin-left:auto;border-bottom-right-radius:4px;}
   .msg.assistant{background:#fff;border:1px solid #f1e4e7;border-bottom-left-radius:4px;}
   .msg small{display:block;opacity:.7;font-size:.7rem;margin-top:3px;}
+  .msg .orig{display:block;font-size:.78rem;opacity:.75;font-style:italic;margin-top:5px;border-top:1px dashed currentColor;padding-top:4px;}
+  .msg.gaby{background:#eef7f1;border-color:#cfe8d8;}
+  .replybox{margin-top:14px;border-top:1px solid #f1e4e7;padding-top:12px;}
+  .replybox textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #e4d3d8;font:inherit;font-size:16px;}
+  .replybox .send{margin-top:6px;}
+  .botstate{font-size:.85rem;color:var(--gray);margin:10px 0 8px;}
+  .sendmsg{font-size:.85rem;color:var(--gray);}
   .wrap{max-width:760px;margin:0 auto;}
   .tabs{flex-wrap:wrap;} .tabs button{min-width:30%;}
   .pf{padding:0 16px 30px;}
@@ -179,14 +186,39 @@
   }
   function openChat(id){
     view.innerHTML='<p class="empty">Cargando…</p>';
-    api({chatId:id}).then(function(r){
-      var c=r.j.chat; if(!c){ view.innerHTML='<p class="empty">No se encontró.</p>'; return; }
-      var html='<div class="conv"><button class="back">← Volver</button><p style="font-size:.85rem;color:var(--gray);margin-bottom:8px;">Inició: '+fmt(c.started)+(c.city?' · '+esc(c.city):'')+'</p>';
-      c.messages.forEach(function(m){ html+='<div class="msg '+(m.role==='user'?'user':'assistant')+'">'+esc(m.content)+'<small>'+(m.role==='user'?'Cliente':'Asistente')+' · '+fmt(m.at)+'</small></div>'; });
-      view.innerHTML=html+'</div>';
-      view.querySelector('.back').addEventListener('click',render);
-      window.scrollTo(0,0);
+    api({chatId:id}).then(function(r){ showChat(id,r.j,true); });
+  }
+  function showChat(id,d,top){
+    var c=d.chat; if(!c){ view.innerHTML='<p class="empty">No se encontró.</p>'; return; }
+    var en=d.lang==='en';
+    var html='<div class="conv"><button class="back">← Volver</button><p style="font-size:.85rem;color:var(--gray);margin-bottom:8px;">Inició: '+fmt(c.started)+(c.city?' · '+esc(c.city):'')+(c.from?' · '+esc(c.from):'')+(c.channel?' · '+esc(c.channel==='whatsapp'?'WhatsApp':c.channel==='sms'?'Mensaje de texto':'Chat de la página'):'')+(en?' · <b>Cliente en inglés</b>':'')+'</p>';
+    c.messages.forEach(function(m){
+      var who=m.role==='user'?'Cliente':(m.by==='gaby'?'Gaby':'Asistente');
+      var main=m.es||m.content;
+      var orig=m.es?'<span class="orig">'+(m.by==='gaby'?'Se mandó en inglés: ':'Original en inglés: ')+esc(m.content)+'</span>':'';
+      html+='<div class="msg '+(m.role==='user'?'user':(m.by==='gaby'?'assistant gaby':'assistant'))+'">'+esc(main)+orig+'<small>'+who+' · '+fmt(m.at)+'</small></div>';
     });
+    if(d.can_reply){
+      html+='<div class="replybox"><p class="botstate">'+(d.human?'🙋 Estás atendiendo tú: el asistente no contesta en esta conversación. <button class="bot-on">Que vuelva a contestar el asistente</button>':'🤖 El asistente está contestando. Si escribes aquí, se detiene en esta conversación y atiendes tú.')+'</p>'+
+        '<textarea class="reply" rows="3" placeholder="Escribe tu respuesta en español'+(en?' (al cliente le llega en inglés)':'')+'"></textarea>'+
+        '<button class="send">Enviar'+(en?' en inglés':'')+'</button> <span class="sendmsg"></span></div>';
+    } else if(c.channel==='web' || !c.channel){
+      html+='<p class="botstate">Esta conversación fue en el chat de la página; no se le puede contestar desde aquí.</p>';
+    }
+    view.innerHTML=html+'</div>';
+    view.querySelector('.back').addEventListener('click',render);
+    var on=view.querySelector('.bot-on');
+    if(on) on.addEventListener('click',function(){ on.disabled=true; api({chatId:id,bot:true}).then(function(r){ showChat(id,r.j,false); }); });
+    var send=view.querySelector('.send');
+    if(send) send.addEventListener('click',function(){
+      var ta=view.querySelector('.reply'), note=view.querySelector('.sendmsg'), t=ta.value.trim(); if(!t) return;
+      send.disabled=true; note.textContent=en?'Traduciendo y enviando…':'Enviando…';
+      api({chatId:id,reply:t}).then(function(r){
+        if(r.j && r.j.ok){ api({chatId:id}).then(function(r2){ showChat(id,r2.j,false); window.scrollTo(0,document.body.scrollHeight); }); }
+        else { send.disabled=false; note.textContent='No se pudo enviar'+(r.j&&r.j.detail?': '+r.j.detail:'')+'. Intenta otra vez.'; }
+      });
+    });
+    if(top) window.scrollTo(0,0);
   }
   function logout(msg){ pw=''; try{sessionStorage.removeItem('gm_admin');}catch(e){} document.getElementById('app').style.display='none'; document.getElementById('login').style.display=''; document.getElementById('err').textContent=msg||''; }
   document.getElementById('go').addEventListener('click',function(){ pw=document.getElementById('pw').value.trim(); document.getElementById('err').textContent=''; load(); });

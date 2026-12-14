@@ -2,6 +2,7 @@
 // GET  = estado: remitentes de WhatsApp de la cuenta y configuración del número de Gaby's Maids.
 // POST = acciones: { create: {...} } registra un remitente, { verify: {sid, code} } lo verifica,
 //        { update: {sid, ...} } cambia webhook/perfil.
+import { translate, detectLang } from "../../../lib/assistant.js";
 const json = (o, s = 200) => new Response(JSON.stringify(o, null, 2), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const NUMBER = "+15512840449";
 const HOOK = "https://gabbysmaids.com/api/twilio/message";
@@ -55,6 +56,7 @@ export async function onRequestPost({ request, env }) {
     const { sid, ...rest } = b.update;
     return json(await tw(env, "POST", "https://messaging.twilio.com/v2/Channels/Senders/" + sid, rest));
   }
+  if (b.translate) return json({ out: await translate(env, b.translate.text, b.translate.target), detected: detectLang(b.translate.text) });
   if (b.get) return json(await tw(env, "GET", "https://messaging.twilio.com/v2/Channels/Senders/" + b.get));
   return json({ error: "bad_request" }, 400);
 }

@@ -1,7 +1,7 @@
 // Datos para el panel privado. Requiere la variable ADMIN_PASSWORD en Cloudflare.
 // Opcional: BILLING_MULTIPLIER (cuánto se cobra por cada dólar de Retell; 2 por defecto).
 // El admin solo muestra el precio de reventa; el costo real se ve en Retell.
-import { DEFAULT_MASTER, DEFAULT_TEXT_RULES, getPromptConfig, clearPromptCache } from "../../../lib/assistant.js";
+import { DEFAULT_MASTER, DEFAULT_TEXT_RULES, getPromptConfig, clearPromptCache, customerLang, detectLang, translate, sendSMS, sendWhatsApp, appendMessage, putChat, humanActive } from "../../../lib/assistant.js";
 import { getVoicePrompt, stripMaster, pushVoicePrompt, callsSince } from "../../../lib/retell.js";
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -115,8 +115,39 @@ export async function onRequestPost({ request, env }) {
     });
   }
   if (b.chatId) {
-    const rec = await env.CHATS.get("chat:" + String(b.chatId).replace(/[^a-zA-Z0-9]/g, ""), "json");
-    return json({ chat: rec });
+    const id = String(b.chatId).replace(/[^a-zA-Z0-9]/g, "");
+    const rec = await env.CHATS.get("chat:" + id, "json");
+    if (!rec) return json({ chat: null });
+    const canReply = (rec.channel === "sms" || rec.channel === "whatsapp") && !!rec.from;
+
+    // Gaby contesta en español; si el cliente escribe en inglés, se traduce antes de mandarlo.
+    if (b.reply != null) {
+      const es = String(b.reply).trim().slice(0, 1200);
+      if (!es) return json({ error: "empty" }, 400);
+      if (!canReply) return json({ error: "no_channel" }, 400);
+      const lang = customerLang(rec);
+      let out = es;
+      if (lang === "en") { out = await translate(env, es, "en"); if (!out) return json({ error: "translate_failed" }, 502); }
+      const sent = rec.channel === "whatsapp" ? await sendWhatsApp(env, rec.from, out) : { ok: await sendSMS(env, rec.from, out) };
+      if (!sent.ok) return json({ error: "send_failed", detail: sent.error || "" }, 502);
+      const until = new Date(Date.now() + 12 * 3600 * 1000).toISOString();
+      const saved = await appendMessage(env, id, { role: "assistant", by: "gaby", content: out, ...(lang === "en" ? { es } : {}) }, { human_until: until });
+      return json({ ok: true, sent: out, lang, chat: saved });
+    }
+    // Reactivar el bot (o pausarlo) en esta conversación.
+    if (b.bot != null) {
+      rec.human_until = b.bot ? null : new Date(Date.now() + 12 * 3600 * 1000).toISOString();
+      rec.updated = rec.updated || new Date().toISOString();
+      await putChat(env, rec);
+      return json({ ok: true, chat: rec, can_reply: canReply, human: humanActive(rec) });
+    }
+
+    // Traducción al español de los mensajes en inglés (se guarda para no traducir dos veces).
+    let changed = false;
+    const todo = rec.messages.map((m, i) => [m, i]).slice(-40).filter(([m]) => m.es == null && detectLang(m.content) === "en");
+    await Promise.all(todo.map(async ([m]) => { const t = await translate(env, m.content, "es"); if (t) { m.es = t; changed = true; } }));
+    if (changed) await env.CHATS.put("chat:" + id, JSON.stringify(rec), { metadata: (await env.CHATS.getWithMetadata("chat:" + id)).metadata || {} });
+    return json({ chat: rec, can_reply: canReply, human: humanActive(rec), lang: customerLang(rec) });
   }
   const chats = [], callbacks = [];
   for (const [prefix, out] of [["chat:", chats], ["callback:", callbacks]]) {

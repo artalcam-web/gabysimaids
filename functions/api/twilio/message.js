@@ -2,7 +2,7 @@
 // avisa a Gabby y al dueño. Configurar en Twilio el webhook "A message comes in"
 // (POST) a https://gabbysmaids.com/api/twilio/message
 // Variable secreta opcional (recomendada): TWILIO_AUTH_TOKEN para validar la firma de Twilio.
-import { askAI, askedForCard, notifyWhatsApp, notifyEmail, saveChat, splitEscalation, loadHistory } from "../../../lib/assistant.js";
+import { askAI, askedForCard, notifyWhatsApp, notifyEmail, saveChat, splitEscalation, loadHistory, humanActive, detectLang, translate, appendMessage } from "../../../lib/assistant.js";
 import { xml, esc, validSignature } from "../../../lib/twilio.js";
 
 
@@ -37,6 +37,19 @@ export async function onRequestPost({ request, env, waitUntil }) {
     }).catch(() => null);
     const okMsg = r && r.ok ? "✅ Listo, Andrea ya recibió tu instrucción." : "⚠️ No se pudo pasar la instrucción (la llamada pudo haber terminado).";
     return xml(`<Response><Message>${esc(okMsg)}</Message></Response>`);
+  }
+
+  // Si Gaby está atendiendo esta conversación desde el panel, el bot no contesta:
+  // se guarda el mensaje (con traducción al español si viene en inglés) y se le avisa.
+  let current = null;
+  try { current = env.CHATS ? await env.CHATS.get("chat:" + chatId, "json") : null; } catch {}
+  if (humanActive(current)) {
+    const lang = detectLang(userText);
+    const es = lang === "en" ? await translate(env, userText, "es") : "";
+    const who0 = from.replace("whatsapp:", "");
+    waitUntil(appendMessage(env, chatId, { role: "user", content: userText, ...(es ? { es } : {}) }, { from: who0 }));
+    waitUntil(notifyWhatsApp(env, `💬 ${who0} (${isWA ? "WhatsApp" : "SMS"}) te escribió:\n\n${es || userText}${es ? "\n\n(Original en inglés: " + userText.slice(0, 300) + ")" : ""}\n\nContesta desde gabbysmaids.com/admin`));
+    return xml("<Response/>");
   }
 
   const history = await loadHistory(env, chatId);
