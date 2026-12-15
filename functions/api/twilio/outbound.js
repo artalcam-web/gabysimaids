@@ -63,7 +63,7 @@ export async function onRequestPost({ request, env }) {
     rec.answered_by = answeredBy || "human";
     await saveCallback(env, key, rec);
   }
-  return xml(`<Response><Dial answerOnBridge="true"><Sip>sip:${callId}@sip.retellai.com</Sip></Dial></Response>`);
+  return xml(`<Response><Dial answerOnBridge="true"><Sip>sip:${callId}@sip.retellai.com</Sip></Dial><Play>https://gabbysmaids.com/audio/pausa-1500.wav</Play><Hangup/></Response>`);
 }
 
 export function onRequest() { return new Response("method_not_allowed", { status: 405 }); }
