@@ -3,6 +3,7 @@
 // mandó la liga durante la llamada, se la manda por SMS.
 // Por seguridad no se confía en el cuerpo: se vuelve a pedir la llamada a Retell con nuestra clave.
 import { notifyWhatsApp, sendSMS, depositLink } from "../../../lib/assistant.js";
+import { coachCall } from "../../../lib/coach.js";
 
 const ok = () => new Response("ok");
 
@@ -67,8 +68,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
         linkNote = "Se le mandó la liga de anticipo por SMS al terminar la llamada.";
       }
     }
+    let coach = "";
+    try { coach = await coachCall(env, c.transcript); } catch {}
+    if (coach) { try { await env.CHATS.put("coach:" + id, JSON.stringify({ at: Date.now(), from, coach }), { expirationTtl: 86400 * 90 }); } catch {} }
     const mins = Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
-    await notifyWhatsApp(env, `📞 ${c.direction === "outbound" ? "Llamada de regreso terminada" : "Llamada terminada"} – ${from || "número oculto"} (${mins} min)\n\n${summary || "Sin resumen."}${linkNote ? "\n\n" + linkNote : ""}\n\nVer en: gabbysmaids.com/admin`);
+    await notifyWhatsApp(env, `📞 ${c.direction === "outbound" ? "Llamada de regreso terminada" : "Llamada terminada"} – ${from || "número oculto"} (${mins} min)\n\n${summary || "Sin resumen."}${linkNote ? "\n\n" + linkNote : ""}${coach ? "\n\n🎯 Opinión de venta:\n" + coach : ""}\n\nVer en: gabbysmaids.com/admin`);
   })());
   return ok();
 }
