@@ -1,5 +1,5 @@
 // "Te llamamos": el cliente deja su número y avisamos al equipo (SMS por Twilio).
-import { notifyWhatsApp, sendSMS } from "../../lib/assistant.js";
+import { notifyWhatsApp } from "../../lib/assistant.js";
 import { saveCallback, statusLabel } from "../../lib/callback.js";
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
@@ -31,10 +31,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
     status: "team", attempts: 0 };
   const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}\nAcepta SMS: ${b.sms ? "sí" : "no"}\n${statusLabel(rec)}`;
   waitUntil(notifyWhatsApp(env, text));
-  const para = { "mañana": "en la mañana", tarde: "en la tarde", noche: "en la noche" }[when] || when;
-  // OWNER_CALLBACK_SMS (variable en Cloudflare, no en el código): otro celular que recibe solo estas solicitudes.
-  if (env.OWNER_CALLBACK_SMS) waitUntil(sendSMS(env, env.OWNER_CALLBACK_SMS,
-    `Gaby's Maids: piden llamada\nNombre: ${name}\nTel: ${phone}\nPara: ${para}\nIdioma: ${lang === "es" ? "Español" : "Inglés"}`));
   if (env.CHATS) waitUntil(saveCallback(env, "callback:" + rec.at, rec));
   return json({ ok: true });
 }
