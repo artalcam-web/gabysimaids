@@ -8,10 +8,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let b;
   try { b = await request.json(); } catch { return json({ ok: false }, 400); }
   const lang = b.lang === "es" ? "es" : "en";
-  const name = String(b.name || "").trim().slice(0, 80);
+  const name = String(b.name || "").trim().slice(0, 80) || "Sin nombre"; // la ventana de "Call us" solo pide el teléfono
   const phone = String(b.phone || "").trim().slice(0, 30);
   const when = { asap: "lo antes posible", morning: "mañana", afternoon: "tarde", evening: "noche" }[b.when] || "lo antes posible";
-  if (!name || (phone.match(/\d/g) || []).length < 10) return json({ ok: false }, 400);
+  if ((phone.match(/\d/g) || []).length < 10) return json({ ok: false }, 400);
 
   if (b.sms && env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN) {
     const to = "+1" + phone.replace(/\D/g, "").slice(-10);

@@ -103,6 +103,16 @@ input:focus,select:focus{outline:2px solid var(--pink);outline-offset:1px}
 .steps{display:grid;gap:18px;margin-top:22px;padding:0;list-style:none;counter-reset:s}
 .steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
 .steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;font-size:19px;display:grid;place-items:center}
+/* call dialog */
+dialog{border:0;border-radius:22px;padding:26px 22px;width:min(420px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 24px 70px rgb(0 0 0/.35)}
+dialog::backdrop{background:rgb(29 23 25/.6)}
+dialog h2{font-size:26px;margin:0 36px 8px 0}
+dialog p{color:var(--mute)}
+dialog form[hidden]{display:none}
+dialog form{border:0;padding:0;border-radius:0;margin-top:18px;background:none}
+dialog .btn{width:100%}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--blush);color:var(--ink);font:700 22px/1 Figtree,sans-serif;cursor:pointer}
+#ask-msg{font-weight:700;color:var(--ink);min-height:1.4em}
 /* services + included */
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
 .svc{border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--card)}
@@ -181,7 +191,7 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
     <div class="ctas">
       <a class="btn call" href="sms:+12019510175?&amp;body=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." data-track="sms" data-loc="hero"><svg><use href="#i-text"/></svg>Text (201) 951-0175</a>
       <a class="btn wa" href="https://wa.me/12019510175?text=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." target="_blank" rel="noopener" data-track="whatsapp" data-loc="hero"><svg><use href="#i-wa"/></svg>WhatsApp</a>
-      <a class="btn ghost" href="#callback"><svg><use href="#i-phone"/></svg>Request a call</a>
+      <a class="btn ghost" href="#callback" data-ask><svg><use href="#i-phone"/></svg>Call us</a>
     </div>
     <p class="small">Cleaning hours: Mon–Fri 8am–5pm, Sat 8am–12pm.</p>
   </div>
@@ -211,7 +221,7 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
     <p class="small" id="r-note">Price for the whole team of two, not per person. Fridge, oven and other extras are listed below.</p>
     <a class="btn call" href="sms:+12019510175?&amp;body=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." data-track="sms" data-loc="pricing"><svg><use href="#i-text"/></svg>Text to book this cleaning</a>
     <a class="btn wa" style="width:100%;margin-top:10px" href="https://wa.me/12019510175?text=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." target="_blank" rel="noopener" data-track="whatsapp" data-loc="pricing"><svg><use href="#i-wa"/></svg>WhatsApp</a>
-    <a class="btn ghost" style="width:100%;margin-top:10px" href="#callback"><svg><use href="#i-phone"/></svg>Request a call</a>
+    <a class="btn ghost" style="width:100%;margin-top:10px" href="#callback" data-ask><svg><use href="#i-phone"/></svg>Call us</a>
   </div>
 </div></section>
 
@@ -300,7 +310,7 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
   <h2>Ready for a clean home?</h2>
   <p class="lead">Two cleaners, one hour, $99. Send us a message.</p>
   <p class="bignum">(201) 951-0175</p>
-  <div class="ctas"><a class="btn call" href="sms:+12019510175?&amp;body=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." data-track="sms" data-loc="final"><svg><use href="#i-text"/></svg>Text us</a><a class="btn wa" href="https://wa.me/12019510175?text=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." target="_blank" rel="noopener" data-track="whatsapp" data-loc="final"><svg><use href="#i-wa"/></svg>WhatsApp</a><a class="btn ghost" href="#callback"><svg><use href="#i-phone"/></svg>Request a call</a></div>
+  <div class="ctas"><a class="btn call" href="sms:+12019510175?&amp;body=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." data-track="sms" data-loc="final"><svg><use href="#i-text"/></svg>Text us</a><a class="btn wa" href="https://wa.me/12019510175?text=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." target="_blank" rel="noopener" data-track="whatsapp" data-loc="final"><svg><use href="#i-wa"/></svg>WhatsApp</a><a class="btn ghost" href="#callback" data-ask><svg><use href="#i-phone"/></svg>Call us</a></div>
 </div></section>
 </main>
 
@@ -310,10 +320,21 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
 </div></footer>
 
 
+<dialog id="ask" aria-labelledby="ask-t">
+  <button class="x" type="button" id="ask-x" aria-label="Close">&times;</button>
+  <h2 id="ask-t">Sorry, we can't pick up right now</h2>
+  <p id="ask-p">Leave your number and we'll call you back shortly.</p>
+  <form id="ask-form" novalidate>
+    <label for="ask-phone">Phone number<input id="ask-phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="(201) 555-0123" required></label>
+    <button class="btn call" type="submit" id="ask-send">Call me back</button>
+  </form>
+  <p id="ask-msg" role="status"></p>
+</dialog>
+
 <div class="dock">
   <a class="btn call" href="sms:+12019510175?&amp;body=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." data-track="sms" data-loc="dock"><svg><use href="#i-text"/></svg>Text</a>
   <a class="btn wa" href="https://wa.me/12019510175?text=Hi%20Gabby%2C%20I%27m%20interested%20in%20the%20%2499%20Apartment%20Refresh." target="_blank" rel="noopener" data-track="whatsapp" data-loc="dock"><svg><use href="#i-wa"/></svg>WhatsApp</a>
-  <a class="btn ghost" href="#callback"><svg><use href="#i-phone"/></svg>Call me</a>
+  <a class="btn ghost" href="#callback" data-ask><svg><use href="#i-phone"/></svg>Call</a>
 </div>
 
 <script>
@@ -341,6 +362,27 @@ window.GM_TRACK={metaPixelId:"1050546704743557",ga4Id:"G-QZWT7YPNGE"};
   show(0);
 
   const form=document.getElementById('cb-form'),msg=document.getElementById('cb-msg'),send=document.getElementById('cb-send');
+  const ask=document.getElementById('ask'),aForm=document.getElementById('ask-form'),aPhone=document.getElementById('ask-phone'),aMsg=document.getElementById('ask-msg'),aSend=document.getElementById('ask-send');
+  if(ask.showModal){
+    document.querySelectorAll('[data-ask]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();ask.showModal();if(!aForm.hidden)aPhone.focus()}));
+    document.getElementById('ask-x').addEventListener('click',()=>ask.close());
+    ask.addEventListener('click',e=>{if(e.target===ask)ask.close()});
+    aForm.addEventListener('submit',e=>{
+      e.preventDefault(); const phone=aPhone.value.trim();
+      if((phone.match(/\d/g)||[]).length<10){aMsg.textContent='Please enter a 10-digit phone number.';return}
+      aSend.disabled=true; aMsg.textContent='Sending…';
+      fetch('/api/callback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:'en',name:'',phone,when:'asap',sms:false})})
+        .then(r=>r.json())
+        .then(d=>{
+          if(!(d&&d.ok)) throw 0;
+          aForm.hidden=true; document.getElementById('ask-t').textContent='Got it, thank you!'; document.getElementById('ask-p').textContent="We'll call you back shortly."; aMsg.textContent='';
+          if(window.fbq){fbq('track','Contact',{method:'callback',content_name:'Call dialog',content_category:'Form'});fbq('track','Lead',{method:'callback'});}
+          if(window.gtag) gtag('event','generate_lead',{method:'call_dialog'});
+        })
+        .catch(()=>{aSend.disabled=false;aMsg.textContent='Could not send. Please text (201) 951-0175.'});
+    });
+  }
+
   let sent=false;
   form.addEventListener('submit',e=>{
     e.preventDefault(); if(sent) return;
