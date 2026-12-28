@@ -1,6 +1,6 @@
 // "Te llamamos": el cliente deja su número y avisamos al equipo (SMS por Twilio).
 import { notifyWhatsApp } from "../../lib/assistant.js";
-import { nextSlot, saveCallback, statusLabel } from "../../lib/callback.js";
+import { saveCallback, statusLabel } from "../../lib/callback.js";
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 
@@ -24,10 +24,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
       body: new URLSearchParams({ To: to, From: env.TWILIO_FROM || "+15512840449", Body: body }),
     }).catch(() => {}));
   }
-  // Se guarda para el panel y queda programada la llamada de Andrea (ver lib/callback.js).
+  // Se guarda para el panel y el equipo le llama. Andrea ya no marca sola: para volver a eso,
+  // status "pending" con due: nextSlot(when, now).toISOString() (ver lib/callback.js).
   const now = new Date();
   const rec = { at: now.toISOString(), lang, name, phone, when, sms_consent: !!b.sms, consent_text_version: "2026-12-09",
-    status: "pending", due: nextSlot(when, now).toISOString(), attempts: 0 };
+    status: "team", attempts: 0 };
   const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}\nAcepta SMS: ${b.sms ? "sí" : "no"}\n${statusLabel(rec)}`;
   waitUntil(notifyWhatsApp(env, text));
   if (env.CHATS) waitUntil(saveCallback(env, "callback:" + rec.at, rec));
