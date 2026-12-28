@@ -1,0 +1,99 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Contesta</title><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Contesta"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f9,#181113);--card:light-dark(#fff,#241a1e);--ink:light-dark(#2a1b21,#f7eef1);--mute:light-dark(#6b555e,#c6b4bb);--line:light-dark(#f0d9e0,#46323a);--pink:#b93c60;--soft:light-dark(#fce6ed,#3a242c);--blue:light-dark(#e6f0fb,#1d2c3d);--ok:#14733a;--warn:light-dark(#fff1cf,#40341a)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 19px/1.45 Figtree,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:6px 0 20px}
+h2{font-size:17px;font-weight:700;color:var(--mute);margin:0 0 6px}
+p{margin:0;overflow-wrap:anywhere}[hidden]{display:none!important}
+button,.b{font:700 20px/1.2 Figtree,-apple-system,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;min-height:60px;padding:12px 18px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;touch-action:manipulation}
+button:active,.b:active{transform:scale(.98)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
+svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.main{background:var(--pink);border-color:var(--pink);color:#fff;flex-direction:column;min-height:176px;font-size:26px;gap:12px}.main svg{width:60px;height:60px;stroke-width:1.7}
+.main small{font-size:17px;font-weight:500}
+.stack{display:grid;gap:12px}
+ol{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px;counter-reset:n}
+ol li{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;counter-increment:n}
+ol li:before{content:counter(n);width:38px;height:38px;border-radius:50%;background:var(--soft);color:light-dark(#9c2f50,#ffb3c8);font-weight:800;display:grid;place-items:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px}
+.cli{background:var(--blue);border-color:transparent}
+.en{font-size:21px;font-weight:700;line-height:1.4;user-select:text;-webkit-user-select:text}
+.es{margin-top:12px;padding-top:12px;border-top:2px solid var(--line);color:var(--mute)}
+.warn{background:var(--warn);border-color:transparent;display:flex;gap:12px}
+.copy{background:var(--pink);border-color:var(--pink);color:#fff;min-height:76px;font-size:24px}.copy.ok{background:var(--ok);border-color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two button{font-size:18px;padding:10px}
+textarea{font:500 19px/1.4 Figtree,-apple-system,sans-serif;width:100%;min-height:92px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:14px;resize:vertical}
+.wait{text-align:center;padding:60px 0}.wait img{max-height:260px;max-width:70%;border-radius:18px;border:2px solid var(--line);margin-bottom:22px}
+.dots i{display:inline-block;width:12px;height:12px;margin:14px 4px 0;border-radius:50%;background:var(--pink);animation:d 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes d{50%{transform:translateY(-10px);opacity:.4}}@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
+.err{background:var(--warn);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.quiet{background:none;border-color:transparent;color:var(--mute);font-size:18px;text-decoration:underline;text-underline-offset:4px}
+</style></head><body><main>
+<p class="err" id="err" role="alert" hidden></p>
+<section id="s1">
+  <h1>¿Qué te escribió el cliente?</h1>
+  <div class="stack">
+    <label class="b main" for="file" tabindex="0"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M4 18l5.5-5 4 3.5L17 13l4 4"/></svg>Subir captura<small>Escoge la foto de la conversación</small></label>
+    <input id="file" type="file" accept="image/*" multiple style="position:absolute;opacity:0;width:1px;height:1px">
+    <button id="paste"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4a3 3 0 0 1 6 0v2H9zM9 12h6M9 16h4"/></svg>Pegar lo que copié</button>
+  </div>
+  <ol><li>Toma captura del chat del cliente.</li><li>Súbela aquí.</li><li>Copia la respuesta y pégala en el chat.</li></ol>
+</section>
+<section id="s2" class="wait" hidden aria-live="polite"><img id="thumb" alt="Tu captura"><p id="waitmsg">Leyendo el mensaje…</p><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></section>
+<section id="s3" class="stack" hidden>
+  <div class="card warn" id="aviso" hidden><svg viewBox="0 0 24 24"><path d="M12 3.5L22 20H2zM12 10v4.5M12 17.4v.1"/></svg><p id="avisot"></p></div>
+  <div class="card cli"><h2 id="clih">El cliente dice</h2><p id="cli"></p></div>
+  <div class="card"><h2>Tu respuesta</h2><p class="en" id="en"></p><p class="es"><b>En español:</b> <span id="es"></span></p></div>
+  <button class="copy" id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v8A2.5 2.5 0 0 0 6.5 16H8"/></svg><span id="copyt">Copiar respuesta</span></button>
+  <div class="two"><button data-p="Dame una respuesta distinta, con otras palabras y otro enfoque para cerrar la cita.">Dame otra</button><button data-p="Hazla más corta, de una sola frase si se puede.">Más corta</button></div>
+  <div class="card"><h2><label for="ped">¿Quieres decirle algo tú? Escríbelo en español</label></h2><textarea id="ped" placeholder="Por ejemplo: dile que sí puedo el martes a las 10"></textarea><button id="mandar" style="margin-top:10px">Cambiar la respuesta</button></div>
+  <button id="otra"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Otro cliente</button>
+</section>
+</main><script>
+const $=i=>document.getElementById(i),KEY=location.pathname.split('/')[2]||'';let st={imagenes:[],texto:''},last=null,busy=false;
+const show=n=>{for(const k of['s1','s2','s3'])$(k).hidden=k!==n;scrollTo(0,0)};
+const fail=m=>{$('err').textContent=m;$('err').hidden=!m;if(m)scrollTo(0,0)};
+// Achica la captura en el teléfono para que suba rápido.
+async function shrink(blob){
+  const url=URL.createObjectURL(blob);
+  try{const im=new Image();im.src=url;await im.decode();const k=Math.min(1,1000/im.naturalWidth,2000/im.naturalHeight),c=document.createElement('canvas');
+    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.86)}
+  finally{URL.revokeObjectURL(url)}}
+async function ask(extra={}){
+  if(busy)return;busy=true;fail('');const back=last?'s3':'s1';
+  $('thumb').hidden=!st.imagenes.length;if(st.imagenes.length)$('thumb').src=st.imagenes[0];
+  $('waitmsg').textContent=extra.pedido?'Cambiando la respuesta…':'Leyendo el mensaje…';show('s2');
+  try{const c=new AbortController(),to=setTimeout(()=>c.abort(),60000);
+    const r=await fetch('/api/leer',{method:'POST',signal:c.signal,headers:{'content-type':'application/json','x-key':KEY},body:JSON.stringify({...st,...extra})});clearTimeout(to);
+    const d=await r.json();if(!r.ok)throw new Error(d.error);
+    if(d.tipo==='no_se_lee'){show(back);fail('No alcanzo a leer una conversación ahí. Toma la captura con el chat abierto y súbela otra vez.')}
+    else{last=d;$('cli').textContent=d.cliente_es||'(sin mensaje nuevo)';$('en').textContent=d.respuesta;$('es').textContent=d.respuesta_es;
+      $('aviso').hidden=!d.aviso;$('avisot').textContent=d.aviso;$('clih').textContent=d.tipo==='no_cliente'?'Esta persona dice':'El cliente dice';
+      $('copy').classList.remove('ok');$('copyt').textContent='Copiar respuesta';$('ped').value='';show('s3')}
+  }catch(e){show(back);fail(e.name==='AbortError'||e instanceof TypeError?'No hay buena señal. Inténtalo otra vez.':e.message||'No se pudo. Inténtalo otra vez.')}
+  finally{busy=false}}
+async function files(list){const f=[...list].filter(x=>x.type.startsWith('image/')).slice(0,3);if(!f.length)return;
+  try{st={texto:'',imagenes:[]};last=null;for(const x of f)st.imagenes.push(await shrink(x));ask()}catch{show('s1');fail('No pude abrir esa foto. Prueba con otra captura.')}}
+$('file').onchange=e=>{files(e.target.files).finally(()=>{e.target.value=''})};
+document.querySelector('.main').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+$('paste').onclick=async()=>{fail('');try{
+  for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t)return files([await it.getType(t)]);
+    if(it.types.includes('text/plain')){const s=(await(await it.getType('text/plain')).text()).trim();if(s){st={imagenes:[],texto:s};last=null;return ask()}}}
+  fail('No hay nada copiado. Copia la captura o el mensaje y vuelve a tocar aquí.')}
+  catch{fail('No se pudo pegar. Usa el botón de Subir captura.')}};
+addEventListener('paste',e=>{if(e.target.id==='ped')return;const f=[...e.clipboardData.files];if(f.length){e.preventDefault();files(f)}});
+$('copy').onclick=async()=>{const t=last.respuesta;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity=0;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  if(ok){$('copy').classList.add('ok');$('copyt').textContent='Copiado. Pégalo en el chat'}else fail('No se copió. Deja apretado el texto en inglés y toca Copiar.')};
+const again=p=>ask({pedido:p,previa:last.respuesta});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>again(b.dataset.p));
+$('mandar').onclick=()=>{const p=$('ped').value.trim();p?again(p):$('ped').focus()};
+$('otra').onclick=()=>{last=null;st={imagenes:[],texto:''};fail('');show('s1')};
+</script></body></html>
