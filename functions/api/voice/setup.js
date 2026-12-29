@@ -8,7 +8,7 @@ const API = "https://api.retellai.com";
 const json = (o, s = 200) => new Response(JSON.stringify(o, null, 2), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 const hdr = (env) => ({ authorization: "Bearer " + env.RETELL_API_KEY, "content-type": "application/json" });
 
-export const LINK_VOICE_RULE = `Liga de pago del anticipo: cuando el cliente quiera apartar su cita y ya tengas su nombre, dirección y el día que quiere, dile que la cita se aparta con un anticipo de 50 dólares que se descuenta del total, y ofrece PRIMERO pagarlo por Zelle al (201) 951-0175, a nombre de Gabriela Uceda. Solo si el cliente pide pagar con tarjeta, usa la función send_booking_link para mandarle la liga de pago por mensaje de texto a este mismo número y dile que revise sus mensajes. Gabby le confirma la hora en cuanto reciba el anticipo. No leas la liga en voz alta.`;
+export const LINK_VOICE_RULE = `Liga de pago del anticipo: cuando el cliente quiera apartar su cita y ya tengas su nombre, dirección y el día que quiere, dile que la cita se aparta con un anticipo de 50 dólares que se descuenta del total, y ofrece PRIMERO pagarlo por Zelle al (201) 951-0175, a nombre de Gabriela Euceda. Solo si el cliente pide pagar con tarjeta, usa la función send_booking_link para mandarle la liga de pago por mensaje de texto a este mismo número y dile que revise sus mensajes. Gabby le confirma la hora en cuanto reciba el anticipo. No leas la liga en voz alta.`;
 
 const TOOL = (origin) => ({
   type: "custom",
