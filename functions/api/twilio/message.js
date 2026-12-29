@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const messages = [...history, { role: "user", content: userText }];
   // Emma contesta con las mismas reglas que por teléfono (lib/emma.js).
   let em;
-  try { em = env.AI ? await askEmma(env, messages, chatId) : null; } catch { em = null; }
+  try { em = env.AI ? await askEmma(env, messages, chatId, from.replace("whatsapp:", "")) : null; } catch { em = null; }
   const failed = !em || (!em.text && !em.silent);
   const reply = failed ? "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / Gracias por escribir. Te contestamos muy pronto." : em.text;
 
@@ -70,8 +70,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
   if (failed || em.escalate) {
     waitUntil((async () => {
-      const resumen = failed ? "La IA no pudo contestar. Escríbele tú, por favor." : await resumenParaGaby(env, [...messages, { role: "assistant", content: reply }]);
-      await notifyWhatsApp(env, `Atender cliente (${canal}) ${who}\n\n${resumen || "Cliente: " + userText.slice(0, 300)}\n\nVer completo: gabbysmaids.com/admin`);
+      const resumen = failed ? "La IA no pudo contestar. Escríbele tú, por favor." : await resumenParaGaby(env, [...messages, { role: "assistant", content: reply }], em.cita);
+      await notifyWhatsApp(env, `${em && em.cita ? "Cita nueva, ya está en la agenda" : "Atender cliente"} (${canal}) ${who}\n\n${resumen || "Cliente: " + userText.slice(0, 300)}\n\nVer completo: gabbysmaids.com/admin`);
     })());
   } else {
     // Correo a Gabby por cada mensaje que llega (el SMS queda para cuando hay que atender).
