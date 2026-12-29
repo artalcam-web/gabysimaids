@@ -2,7 +2,8 @@
 // avisa a Gabby y al dueño. Configurar en Twilio el webhook "A message comes in"
 // (POST) a https://gabbysmaids.com/api/twilio/message
 // Variable secreta opcional (recomendada): TWILIO_AUTH_TOKEN para validar la firma de Twilio.
-import { askAI, askedForCard, notifyWhatsApp, notifyEmail, saveChat, splitEscalation, loadHistory, humanActive, detectLang, translate, appendMessage } from "../../../lib/assistant.js";
+import { notifyWhatsApp, notifyEmail, saveChat, loadHistory, humanActive, detectLang, translate, appendMessage } from "../../../lib/assistant.js";
+import { askEmma, resumenParaGaby } from "../../../lib/emma.js";
 import { xml, esc, validSignature } from "../../../lib/twilio.js";
 
 
@@ -54,25 +55,32 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   const history = await loadHistory(env, chatId);
   const messages = [...history, { role: "user", content: userText }];
-  const style = `\nCanal: ${isWA ? "WhatsApp" : "mensaje de texto SMS"}. Responde corto (máximo 3 oraciones), sin formato markdown. El teléfono del cliente es ${from.replace("whatsapp:", "")}; no se lo vuelvas a pedir. No menciones botones ni el sitio web. Si pide hablar con una persona, dile que Gabby o el equipo le escribirán o llamarán pronto a este mismo número.`;
-  let reply;
-  try {
-    reply = env.AI ? await askAI(env, messages, style) : "";
-  } catch { reply = ""; }
-  if (!reply) reply = "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / ¡Gracias por escribir! Te contestamos muy pronto.";
-  const sp = splitEscalation(reply, env, chatId, askedForCard([messages[messages.length - 1].content]) ? "force" : askedForCard(messages.filter((m) => m.role === "user").map((m) => m.content)));
-  reply = sp.text;
+  // Emma contesta con las mismas reglas que por teléfono (lib/emma.js).
+  let em;
+  try { em = env.AI ? await askEmma(env, messages) : null; } catch { em = null; }
+  const failed = !em || (!em.text && !em.silent);
+  const reply = failed ? "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / Gracias por escribir. Te contestamos muy pronto." : em.text;
 
   const who = from.replace("whatsapp:", "");
-  if (!sp.escalate) {
-    // Correo a Gabby por cada mensaje que llega (sin SMS al equipo, eso queda para cuando hay que atender).
-    waitUntil(notifyEmail(env, `💬 Mensaje nuevo – ${isWA ? "WhatsApp" : "SMS"} ${who}\n\nCliente: ${userText.slice(0, 600)}\n\nIA respondió: ${reply.slice(0, 500)}`));
+  const canal = isWA ? "WhatsApp" : "SMS";
+  // Publicidad, códigos o insistencia: se guarda en el panel, pero no se contesta ni se avisa.
+  if (em && em.silent) {
+    waitUntil(appendMessage(env, chatId, { role: "user", content: userText }, { from: who, channel }));
+    return xml("<Response/>");
   }
-  if (sp.escalate) {
-    waitUntil(notifyWhatsApp(env, `🔔 Atender cliente – ${isWA ? "WhatsApp" : "SMS"} ${from.replace("whatsapp:", "")}\n\nCliente: ${userText.slice(0, 600)}\n\nIA respondió: ${reply.slice(0, 500)}\n\nVer completo: gabbysmaids.com/admin`));
+  if (failed || em.escalate) {
+    waitUntil((async () => {
+      const resumen = failed ? "La IA no pudo contestar. Escríbele tú, por favor." : await resumenParaGaby(env, [...messages, { role: "assistant", content: reply }]);
+      await notifyWhatsApp(env, `Atender cliente (${canal}) ${who}\n\n${resumen || "Cliente: " + userText.slice(0, 300)}\n\nVer completo: gabbysmaids.com/admin`);
+    })());
+  } else {
+    // Correo a Gabby por cada mensaje que llega (el SMS queda para cuando hay que atender).
+    waitUntil(notifyEmail(env, `💬 Mensaje nuevo – ${canal} ${who}\n\nCliente: ${userText.slice(0, 600)}\n\nEmma respondió: ${reply.slice(0, 500)}`));
   }
   waitUntil(saveChat(env, chatId, userText, reply, "", null, channel, from.replace("whatsapp:", "")));
-  return xml(`<Response><Message>${esc(reply)}</Message></Response>`);
+  const res = xml(`<Response><Message>${esc(reply)}</Message></Response>`);
+  if (failed || em.escalate) res.headers.set("x-avisa-gaby", failed ? "falla" : "si");
+  return res;
 }
 
 export function onRequest() { return new Response("method_not_allowed", { status: 405 }); }
