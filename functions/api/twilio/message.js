@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const messages = [...history, { role: "user", content: userText }];
   // Emma contesta con las mismas reglas que por teléfono (lib/emma.js).
   let em;
-  try { em = env.AI ? await askEmma(env, messages) : null; } catch { em = null; }
+  try { em = env.AI ? await askEmma(env, messages, chatId) : null; } catch { em = null; }
   const failed = !em || (!em.text && !em.silent);
   const reply = failed ? "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / Gracias por escribir. Te contestamos muy pronto." : em.text;
 
