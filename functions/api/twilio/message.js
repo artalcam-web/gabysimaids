@@ -4,6 +4,7 @@
 // Variable secreta opcional (recomendada): TWILIO_AUTH_TOKEN para validar la firma de Twilio.
 import { notifyWhatsApp, notifyEmail, saveChat, loadHistory, humanActive, detectLang, translate, appendMessage } from "../../../lib/assistant.js";
 import { askEmma, resumenParaGaby } from "../../../lib/emma.js";
+import { novedad } from "../../../lib/novedad.js";
 import { xml, esc, validSignature } from "../../../lib/twilio.js";
 
 
@@ -49,6 +50,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const es = lang === "en" ? await translate(env, userText, "es") : "";
     const who0 = from.replace("whatsapp:", "");
     waitUntil(appendMessage(env, chatId, { role: "user", content: userText, ...(es ? { es } : {}) }, { from: who0 }));
+    waitUntil(novedad(env, { texto: `Un cliente que tú estás atendiendo volvió a escribir: ${(es || userText).slice(0, 250)}`, clave: chatId, tel: digits }));
     waitUntil(notifyWhatsApp(env, `💬 ${who0} (${isWA ? "WhatsApp" : "SMS"}) te escribió:\n\n${es || userText}${es ? "\n\n(Original en inglés: " + userText.slice(0, 300) + ")" : ""}\n\nContesta desde gabbysmaids.com/admin`));
     return xml("<Response/>");
   }
@@ -68,12 +70,23 @@ export async function onRequestPost({ request, env, waitUntil }) {
     waitUntil(appendMessage(env, chatId, { role: "user", content: userText }, { from: who, channel }));
     return xml("<Response/>");
   }
-  if (failed || em.escalate) {
-    waitUntil((async () => {
-      const resumen = failed ? "La IA no pudo contestar. Escríbele tú, por favor." : await resumenParaGaby(env, [...messages, { role: "assistant", content: reply }], em.cita);
-      await notifyWhatsApp(env, `${em && em.cita ? "Cita nueva, ya está en la agenda" : "Atender cliente"} (${canal}) ${who}\n\n${resumen || "Cliente: " + userText.slice(0, 300)}\n\nVer completo: gabbysmaids.com/admin`);
-    })());
-  } else {
+  waitUntil((async () => {
+    const resumen = failed ? "" : await resumenParaGaby(env, [...messages, { role: "assistant", content: reply }], em.cita);
+    const datos = resumen || "Dijo: " + userText.slice(0, 250);
+    const jobs = [];
+    // Emma se lo cuenta a Gabby por teléfono (Salyum junta los mensajes de la misma plática en una llamada).
+    // A un vendedor que ya se le dijo que no, no hace falta contarlo.
+    if (!/we're not interested/i.test(reply)) jobs.push(novedad(env, {
+      texto: `Un cliente ${em && em.cita ? "hizo cita" : "escribió"} por mensaje de texto. ${datos}${failed ? " No le pude contestar." : ""}`,
+      pregunta: em && em.cita ? "" : failed || em.escalate ? "¿Qué le digo al cliente?" : "¿Quieres que le diga algo más?",
+      clave: chatId, tel: digits,
+    }));
+    if (failed || em.escalate) {
+      jobs.push(notifyWhatsApp(env, `${em && em.cita ? "Cita nueva, ya está en la agenda" : "Atender cliente"} (${canal}) ${who}\n\n${failed ? "La IA no pudo contestar. Escríbele tú, por favor. " : ""}${datos}\n\nVer completo: gabbysmaids.com/admin`));
+    }
+    await Promise.all(jobs);
+  })());
+  if (!failed && !em.escalate) {
     // Correo a Gabby por cada mensaje que llega (el SMS queda para cuando hay que atender).
     waitUntil(notifyEmail(env, `💬 Mensaje nuevo – ${canal} ${who}\n\nCliente: ${userText.slice(0, 600)}\n\nEmma respondió: ${reply.slice(0, 500)}`));
   }
