@@ -2,6 +2,7 @@
 // Marca a los clientes que pidieron llamada y ya les toca, por Twilio desde el número del negocio;
 // al contestar, /api/twilio/outbound los pasa con Andrea (Retell).
 import { MAX_ATTEMPTS, saveCallback, markNotReached, openNow, ensureCallbackRule, ensureSpecialRule, e164 } from "../../../lib/callback.js";
+import { pendientes } from "../../../lib/lead.js";
 
 const json = (o, s = 200) => new Response(JSON.stringify(o, null, 2), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 
@@ -14,6 +15,7 @@ export async function onRequestPost({ request, env }) {
   if (!authed(request, env)) return json({ error: "forbidden" }, 403);
   if (!env.CHATS || !env.TWILIO_ACCOUNT_SID || !env.TWILIO_AUTH_TOKEN) return json({ error: "not_configured" }, 503);
   const out = { rule: null, dialed: [], skipped: 0 };
+  try { out.leads = await pendientes(env); } catch (e) { out.leads = "error: " + String(e.message || e).slice(0, 200); }
   try { out.rule = await ensureCallbackRule(env); } catch (e) { out.rule = "error: " + String(e.message || e).slice(0, 200); }
   try { out.special = await ensureSpecialRule(env); } catch (e) { out.special = "error: " + String(e.message || e).slice(0, 200); }
 
