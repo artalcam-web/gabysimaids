@@ -1,7 +1,6 @@
 // "Te llamamos": el cliente deja su número y avisamos al equipo (SMS por Twilio).
 import { notifyWhatsApp } from "../../lib/assistant.js";
 import { saveCallback, statusLabel } from "../../lib/callback.js";
-import { novedad } from "../../lib/novedad.js";
 const json = (d, s = 200) =>
   new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json; charset=utf-8" } });
 
@@ -32,9 +31,6 @@ export async function onRequestPost({ request, env, waitUntil }) {
     status: "team", attempts: 0 };
   const text = `📞 Pedir llamada – gabbysmaids.com\nIdioma: ${lang === "es" ? "Español" : "Inglés"}\nNombre: ${name}\nTeléfono: ${phone}\nHorario: ${when}\nAcepta SMS: ${b.sms ? "sí" : "no"}\n${statusLabel(rec)}`;
   waitUntil(notifyWhatsApp(env, text));
-  const tel = phone.replace(/\D/g, "").slice(-10);
-  waitUntil(novedad(env, { texto: `${name === "Sin nombre" ? "Alguien" : name} pidió en el sitio que le llamen. Habla ${lang === "es" ? "español" : "inglés"} y quiere la llamada ${when}.`,
-    pregunta: "¿Quieres que le llame yo?", clave: "tel:1" + tel, tel }));
   if (env.CHATS) waitUntil(saveCallback(env, "callback:" + rec.at, rec));
   return json({ ok: true });
 }
