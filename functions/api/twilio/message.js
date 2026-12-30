@@ -79,7 +79,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!/we're not interested/i.test(reply)) jobs.push(novedad(env, {
       texto: `Un cliente ${em && em.cita ? "hizo cita" : "escribió"} por mensaje de texto. ${datos}${failed ? " No le pude contestar." : ""}`,
       pregunta: em && em.cita ? "" : failed || em.escalate ? "¿Qué le digo al cliente?" : "¿Quieres que le diga algo más?",
-      clave: chatId, tel: digits,
+      clave: chatId, tel: digits, urgente: !!(failed || (em.escalate && !em.cita)),   // el cliente está esperando respuesta
     }));
     if (failed || em.escalate) {
       jobs.push(notifyWhatsApp(env, `${em && em.cita ? "Cita nueva, ya está en la agenda" : "Atender cliente"} (${canal}) ${who}\n\n${failed ? "La IA no pudo contestar. Escríbele tú, por favor. " : ""}${datos}\n\nVer completo: gabbysmaids.com/admin`));
