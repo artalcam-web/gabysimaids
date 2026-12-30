@@ -70,7 +70,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
     waitUntil(appendMessage(env, chatId, { role: "user", content: userText }, { from: who, channel }));
     return xml("<Response/>");
   }
-  waitUntil((async () => {
+  // Teléfonos de prueba (KV config:leads "test"): no se le avisa a Gabby.
+  let prueba = false;
+  try { prueba = ((await env.CHATS.get("config:leads", "json"))?.test || []).includes("+" + digits); } catch {}
+  if (!prueba) waitUntil((async () => {
     const resumen = failed ? "" : await resumenParaGaby(env, [...messages, { role: "assistant", content: reply }], em.cita);
     const datos = resumen || "Dijo: " + userText.slice(0, 250);
     const jobs = [];
