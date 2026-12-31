@@ -2,7 +2,7 @@
 // avisa a Gabby y al dueño. Configurar en Twilio el webhook "A message comes in"
 // (POST) a https://gabbysmaids.com/api/twilio/message
 // Variable secreta opcional (recomendada): TWILIO_AUTH_TOKEN para validar la firma de Twilio.
-import { notifyWhatsApp, notifyEmail, saveChat, loadHistory, humanActive, detectLang, translate, appendMessage } from "../../../lib/assistant.js";
+import { notifyWhatsApp, notifyEmail, saveChat, loadHistory, humanActive, detectLang, idiomaDe, translate, appendMessage } from "../../../lib/assistant.js";
 import { askEmma, resumenParaGaby, esperando, sinLlamadas } from "../../../lib/emma.js";
 import { novedad, anotar, recibirDeGaby, equipo, COMO_CONTESTAR } from "../../../lib/gaby.js";
 import { xml, esc, validSignature } from "../../../lib/twilio.js";
@@ -72,7 +72,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   let em;
   try { em = env.AI ? await askEmma(env, messages, chatId, from.replace("whatsapp:", ""), new Date(), current) : null; } catch { em = null; }
   const failed = !em || (!em.text && !em.silent);
-  const reply = failed ? "Thanks for writing to Gabby's Maids! We'll get back to you shortly. / Gracias por escribir. Te contestamos muy pronto." : em.text;
+  const reply = failed ? (idiomaDe(messages) === "es" ? "Gracias por escribir a Gabby's Maids. Te contestamos muy pronto." : "Thanks for writing to Gabby's Maids! We'll get back to you shortly.") : em.text;
 
   const who = from.replace("whatsapp:", "");
   const canal = isWA ? "WhatsApp" : "SMS";
